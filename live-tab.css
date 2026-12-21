@@ -1,5 +1,5 @@
 /* AURA LIVE TAB — barra de la transmisión. Todo es "privado": no sale en Modo grabación ni en la ventana limpia. */
-.live-video{position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.live-video{position:fixed;right:0;bottom:0;width:160px;height:90px;opacity:.01;pointer-events:none;z-index:-1}
 .live-bar{position:absolute;z-index:40;top:6px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:96%;padding:6px 8px;border:1px solid #3a3a3a;border-radius:10px;background:rgba(20,20,20,.92);color:#f3efe6;font:12px/1.2 system-ui,sans-serif}
 .live-bar[hidden],.live-badge[hidden]{display:none}
 .live-bar button{font:inherit;padding:5px 9px;border:1px solid #555;border-radius:7px;background:#262626;color:inherit;cursor:pointer}

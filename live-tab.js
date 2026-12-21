@@ -22,8 +22,8 @@ const AURA_LIVE_MSG = {
 };
 
 class AuraLiveTab {
-  constructor({ imageMode, frame, canvas, stage, studio, restore, getDisplayMedia }) {
-    Object.assign(this, { imageMode, frame, canvas, stage, studio, restore });
+  constructor({ imageMode, frame, canvas, stage, studio, restore, ready, getDisplayMedia }) {
+    Object.assign(this, { imageMode, frame, canvas, stage, studio, restore, loaded: ready ?? (() => true) });
     this.pick = getDisplayMedia ?? (constraints => navigator.mediaDevices.getDisplayMedia(constraints));
     this.state = "idle";          // idle | live | frozen | stopped | error
     this.crop = this.loadCrop();   // {x,y,w,h} normalizado sobre el vídeo completo
@@ -132,8 +132,10 @@ class AuraLiveTab {
   reflect() {
     const support = AuraLiveTab.support();
     this.startButton.hidden = this.active;
-    this.startButton.disabled = !support.ok && !support.framed;
-    this.startButton.title = support.ok ? this.startButton.title : support.message;
+    // Hasta que el Studio termina de cargar el episodio inicial, una transmisión se cancelaría sola al reemplazar la escena.
+    const loading = !this.active && !this.loaded();
+    this.startButton.disabled = (!support.ok && !support.framed) || loading;
+    this.startButton.title = loading ? "Cargando el Studio…" : support.ok ? "Mostrar en vivo una pestaña de Chrome (ChatGPT, una tienda, cualquier sitio)" : support.message;
     this.bar.hidden = !this.active;
     this.studio.dataset.live = this.active ? this.state : "";
     this.badge.hidden = this.state !== "live" || Boolean(this.bar.dataset.noBadge);
@@ -188,6 +190,7 @@ class AuraLiveTab {
       await this.imageMode.adopt("live", project);
       this.attachKeys();
       this.frames = 0;
+      this.reportedPaint = false;
       this.say("");
       this.loop();
     } catch (error) {
@@ -233,27 +236,68 @@ class AuraLiveTab {
 
   /* Conecta el stream: vídeo oculto + escucha del fin de la captura («Dejar de compartir», pestaña cerrada). */
   async attach(stream) {
+    const log = (...a) => console.log("[live-tab]", ...a);
     const video = this.video ?? Object.assign(document.createElement("video"), { muted: true, playsInline: true, autoplay: true });
+    video.muted = true; video.playsInline = true; video.autoplay = true;
     video.className = "live-video";
     video.setAttribute("aria-hidden", "true");
-    if (!video.isConnected) document.body.append(video);
+    if (!video.isConnected) document.body.append(video);   // en el DOM y dentro de la pantalla (no display:none ni fuera de vista)
     this.video = video;
     const old = this.stream;
     this.stream = stream;
-    video.srcObject = stream;
     const track = stream.getVideoTracks()[0];
-    track.addEventListener("ended", () => { if (this.stream === stream) this.stop({ message: AURA_LIVE_MSG.ended }); });
-    video.onresize = () => this.resized();
+    log("stream recibido", stream.id, "pistas de video:", stream.getVideoTracks().length);
+    log("pista", track.label, "readyState:", track.readyState, "settings:", JSON.stringify(track.getSettings()));
+    track.addEventListener("ended", () => { log("pista ended"); if (this.stream === stream) this.stop({ message: AURA_LIVE_MSG.ended }); });
+    video.onloadedmetadata = () => log("loadedmetadata", video.videoWidth + "x" + video.videoHeight, video.videoWidth > 0 && video.videoHeight > 0 ? "OK" : "TAMAÑO CERO: el video no recibió el stream");
+    video.onplaying = () => log("playing");
+    video.onresize = () => { log("resize", video.videoWidth + "x" + video.videoHeight); this.resized(); };
+    video.srcObject = stream;
+    const played = video.play().then(() => log("video.play() ok"), error => { log("video.play() falló:", error.name, error.message); this.report("No se pudo reproducir el video de la pestaña: " + error.name + ": " + error.message, { error: true }); });
+    this.startReader(track);
     if (video.readyState < 2) await new Promise((resolve, reject) => {
       video.onloadeddata = resolve;
       setTimeout(() => reject(Error("El vídeo de la pestaña no arrancó.")), 8000);
     });
-    await video.play().catch(() => {});
-    if (video.requestVideoFrameCallback) {
-      const tick = () => { this.dirty = true; this.frames++; if (this.video === video && this.stream === stream) video.requestVideoFrameCallback(tick); };
-      video.requestVideoFrameCallback(tick);
-    }
+    await played;
+    log("listo", video.videoWidth + "x" + video.videoHeight, "readyState:", video.readyState, "pista:", track.readyState);
     old?.getTracks().forEach(t => t.stop());
+  }
+
+  /* Lee los fotogramas directo de la pista (no depende de que el <video> se pinte en pantalla). Si el navegador no lo ofrece, se usa el <video>. */
+  startReader(track) {
+    this.stopReader();
+    if (!window.MediaStreamTrackProcessor) { console.log("[live-tab] MediaStreamTrackProcessor no disponible: se usa <video>"); return; }
+    try {
+      const reader = new MediaStreamTrackProcessor({ track }).readable.getReader();
+      this.reader = reader;
+      (async () => {
+        try {
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (this.reader !== reader) { value.close(); break; }
+            this.latest?.close();
+            this.latest = value; this.frames++; this.dirty = true;
+          }
+        } catch (error) { console.log("[live-tab] lector de pista terminó:", error.name, error.message); }
+      })();
+      console.log("[live-tab] lectura directa de la pista activa (MediaStreamTrackProcessor)");
+    } catch (error) { console.log("[live-tab] no se pudo crear el lector:", error.name, error.message); this.reader = null; }
+  }
+
+  stopReader() {
+    const reader = this.reader; this.reader = null;
+    reader?.cancel().catch(() => {});
+    this.latest?.close(); this.latest = null;
+  }
+
+  /* Fuente de píxeles: el último fotograma de la pista, o el <video>. Tamaño real en `size`. */
+  source() {
+    const f = this.latest;
+    if (f) return { node: f, w: f.displayWidth, h: f.displayHeight };
+    const v = this.video;
+    return v && v.readyState >= 2 && v.videoWidth ? { node: v, w: v.videoWidth, h: v.videoHeight } : null;
   }
 
   async switchTab() {
@@ -269,7 +313,8 @@ class AuraLiveTab {
     this.raf = 0;
     this.stream?.getTracks().forEach(t => t.stop());
     this.stream = null;
-    if (this.video) { this.video.onresize = null; this.video.srcObject = null; this.video.remove(); this.video = null; }
+    this.stopReader();
+    if (this.video) { this.video.onresize = null; this.video.onloadedmetadata = null; this.video.onplaying = null; this.video.srcObject = null; this.video.remove(); this.video = null; }
     this.endCrop();
   }
 
@@ -307,7 +352,7 @@ class AuraLiveTab {
   }
 
   pixels() {
-    const vw = this.video?.videoWidth || 1280, vh = this.video?.videoHeight || 720, c = this.crop;
+    const src = this.source(), vw = src?.w || this.video?.videoWidth || 1280, vh = src?.h || this.video?.videoHeight || 720, c = this.crop;
     return { vw, vh, sx: Math.round(vw * c.x), sy: Math.round(vh * c.y), w: Math.max(2, Math.round(vw * c.w)), h: Math.max(2, Math.round(vh * c.h)) };
   }
 
@@ -366,15 +411,16 @@ class AuraLiveTab {
   }
 
   paint() {
-    const canvas = this.surface(), video = this.video;
-    if (!canvas || !video || video.readyState < 2) return;
-    if (!video.requestVideoFrameCallback) this.dirty = true;
-    if (!this.dirty) return;
+    const canvas = this.surface(), src = this.source();
+    if (!canvas || !src) return;
+    if (this.reader && !this.dirty) return;          // con lectura directa, sólo se redibuja si llegó un fotograma nuevo
     const { sx, sy, w, h } = this.pixels();
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
-    canvas.getContext("2d").drawImage(video, sx, sy, w, h, 0, 0, w, h);
+    canvas.getContext("2d").drawImage(src.node, sx, sy, w, h, 0, 0, w, h);
     this.dirty = false;
+    this.draws = (this.draws ?? 0) + 1; this.lastDraw = [w, h];
+    if (!this.reportedPaint) { this.reportedPaint = true; console.log("[live-tab] primer fotograma dibujado en el lienzo", w + "x" + h, "fuente:", this.latest ? "pista" : "video"); }
   }
 
   /* ---- congelar ---- */
@@ -386,7 +432,7 @@ class AuraLiveTab {
   async freeze() {
     const { sx, sy, w, h } = this.pixels(), shot = document.createElement("canvas");
     shot.width = w; shot.height = h;
-    shot.getContext("2d").drawImage(this.video, sx, sy, w, h, 0, 0, w, h);
+    shot.getContext("2d").drawImage(this.source().node, sx, sy, w, h, 0, 0, w, h);
     const blob = await new Promise(resolve => shot.toBlob(resolve, "image/png"));
     if (!blob || this.state !== "live") return;
     this.state = "frozen";
