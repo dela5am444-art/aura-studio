@@ -20,3 +20,5 @@
 .live-status[hidden]{display:none}
 .live-open{margin-left:8px;font:inherit;padding:4px 9px;border:1px solid #fbecc4;border-radius:7px;background:#fbecc4;color:#251a09;cursor:pointer}
 .studio.capture-only .live-status,.studio.recording .live-status,.studio[data-clean] .live-status{display:none!important}
+.live-diag{flex-basis:100%;text-align:center;font:11px/1.3 ui-monospace,monospace;color:#9fb;opacity:.85}
+.live-diag:empty{display:none}

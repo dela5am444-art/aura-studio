@@ -18,6 +18,8 @@ const AURA_LIVE_MSG = {
   denied: "No se pudo transmitir la pestaña. Volvé a tocar «Transmitir pestaña» y elegí una pestaña.",
   ended: "La transmisión terminó. Volviste al modo anterior.",
   self: "Elegí otra pestaña, no la del Studio.",
+  noFrames: "No llegan fotogramas de la pestaña. Probá cambiar de pestaña o usar «Cambiar pestaña».",
+  black: "Chrome envía imagen negra de esa pestaña. Probá con otra pestaña, o poné la pestaña transmitida visible en otra ventana.",
   sharp: "Para mejor nitidez, agrandá la ventana de la pestaña que transmitís o hacé zoom en esa pestaña (Ctrl +)."
 };
 
@@ -86,7 +88,7 @@ class AuraLiveTab {
     this.badge = make("span", "live-badge", "EN VIVO");
     this.buttons = {};
     const defs = [["freeze", "Congelar (Q)"], ["switch", "Cambiar pestaña"], ["crop", "Recortar zona"], ["reset", "Quitar recorte"],
-      ["badge", "Ocultar «EN VIVO»"], ["stop", "Detener transmisión"]];
+      ["badge", "Ocultar «EN VIVO»"], ["diag", "Diagnóstico"], ["stop", "Detener transmisión"]];
     this.bar.append(this.badge);
     for (const [key, label] of defs) {
       const button = make("button", "", label);
@@ -97,7 +99,9 @@ class AuraLiveTab {
     }
     this.note = make("span", "live-note");
     this.note.setAttribute("role", "status");
-    this.bar.append(this.note);
+    this.diag = make("span", "live-diag");
+    this.diag.hidden = localStorage.getItem("aura-live-diag") === "0";
+    this.bar.append(this.note, this.diag);
     this.stage.append(this.bar);
     this.bar.addEventListener("click", event => {
       const action = event.target.closest("[data-live-action]")?.dataset.liveAction;
@@ -122,7 +126,8 @@ class AuraLiveTab {
   act(action) {
     const run = {
       freeze: () => this.toggleFreeze(), switch: () => this.switchTab(), crop: () => this.beginCrop(), reset: () => this.setCrop(this.fullCrop()),
-      badge: () => { this.bar.dataset.noBadge = this.bar.dataset.noBadge ? "" : "1"; this.reflect(); }, stop: () => this.stop()
+      badge: () => { this.bar.dataset.noBadge = this.bar.dataset.noBadge ? "" : "1"; this.reflect(); }, stop: () => this.stop(),
+      diag: () => { this.diag.hidden = !this.diag.hidden; localStorage.setItem("aura-live-diag", this.diag.hidden ? "0" : "1"); this.reflect(); }
     }[action];
     Promise.resolve(run?.()).catch(error => this.say(error.message));
   }
@@ -144,6 +149,7 @@ class AuraLiveTab {
     this.buttons.crop.disabled = this.state === "frozen";
     this.buttons.reset.disabled = this.isFull();
     this.buttons.badge.textContent = this.bar.dataset.noBadge ? "Mostrar «EN VIVO»" : "Ocultar «EN VIVO»";
+    this.buttons.diag.setAttribute("aria-pressed", String(!this.diag.hidden));
   }
 
   /* ---- ciclo de vida ---- */
@@ -165,15 +171,44 @@ class AuraLiveTab {
     });
   }
 
-  start() {
+  start({ picker = false } = {}) {
     if (this.starting) return Promise.resolve();
+    if (this.external && !picker) { this.hintExternal(); return Promise.resolve(); }
     if (AuraLiveTab.framed()) { this.notifyFramed(); return Promise.resolve(); }
     const support = AuraLiveTab.support();
     if (!support.ok) { this.report(support.message, { error: true }); return Promise.resolve(); }
     this.starting = true;
     this.report("");
     const asked = this.request();        // ← se ejecuta dentro del clic, antes de cualquier await
+    this.origin = "getDisplayMedia";
     return this.finishStart(asked);
+  }
+
+  /* Corriendo como extensión: la captura nace en el ícono de AURA de la pestaña elegida. Respaldo: el selector de Chrome. */
+  hintExternal() {
+    this.report(this.external.hint, { error: false });
+    const fallback = Object.assign(document.createElement("button"), { type: "button", textContent: "Usar el selector de Chrome", className: "live-open" });
+    fallback.addEventListener("click", () => (this.active ? this.switchTab({ picker: true }) : this.start({ picker: true })));
+    this.status.append(" ", fallback);
+    if (this.active) this.say(this.external.hint);
+  }
+
+  /* Stream que llega desde afuera (extensión, tabCapture). Si ya hay transmisión, reemplaza la fuente sin recargar. */
+  async startWith(stream, { origin = "externo", title = "" } = {}) {
+    this.origin = origin;
+    this.title = title;
+    this.report("");
+    if (this.active) {
+      await this.attach(stream);
+      this.frames = 0; this.warnedEmpty = false;
+      if (this.state === "frozen") await this.unfreeze(); else { this.resized(); this.watch(); }
+      this.say(title ? "Transmitiendo: " + title : "Pestaña cambiada.");
+      return;
+    }
+    if (this.starting) { stream.getTracks().forEach(t => t.stop()); return; }
+    this.starting = true;
+    await this.finishStart(Promise.resolve(stream));
+    if (this.state === "live" && title) this.say("Transmitiendo: " + title);
   }
 
   async finishStart(asked) {
@@ -193,6 +228,7 @@ class AuraLiveTab {
       this.reportedPaint = false;
       this.say("");
       this.loop();
+      this.watch();
     } catch (error) {
       console.error("[live-tab]", error?.name, error?.message);
       this.release();
@@ -255,6 +291,10 @@ class AuraLiveTab {
     video.srcObject = stream;
     const played = video.play().then(() => log("video.play() ok"), error => { log("video.play() falló:", error.name, error.message); this.report("No se pudo reproducir el video de la pestaña: " + error.name + ": " + error.message, { error: true }); });
     this.startReader(track);
+    if (!this.reader && video.requestVideoFrameCallback) {
+      const count = () => { if (this.video !== video || this.stream !== stream) return; this.frames++; if (this.mode === "video") this.dirty = true; video.requestVideoFrameCallback(count); };
+      video.requestVideoFrameCallback(count);
+    }
     if (video.readyState < 2) await new Promise((resolve, reject) => {
       video.onloadeddata = resolve;
       setTimeout(() => reject(Error("El vídeo de la pestaña no arrancó.")), 8000);
@@ -294,23 +334,88 @@ class AuraLiveTab {
 
   /* Fuente de píxeles: el último fotograma de la pista, o el <video>. Tamaño real en `size`. */
   source() {
-    const f = this.latest;
-    if (f) return { node: f, w: f.displayWidth, h: f.displayHeight };
-    const v = this.video;
+    const mode = this.mode ?? "pista", v = this.video;
+    if (mode === "pista" && this.latest) return { node: this.latest, w: this.latest.displayWidth, h: this.latest.displayHeight };
+    if (mode === "grab" && this.bitmap) return { node: this.bitmap, w: this.bitmap.width, h: this.bitmap.height };
     return v && v.readyState >= 2 && v.videoWidth ? { node: v, w: v.videoWidth, h: v.videoHeight } : null;
   }
 
-  async switchTab() {
+  async switchTab({ picker = false } = {}) {
+    if (this.external && !picker) { this.hintExternal(); return; }
     const stream = await this.request();
     if (!stream) return;
     await this.attach(stream);
+    this.origin = "getDisplayMedia";
+    this.frames = 0; this.warnedEmpty = false;
     this.resized();
+    this.watch();
     this.say("Pestaña cambiada. Se conservaron el recorte y el formato.");
+  }
+
+  /* ---- diagnóstico visible + salida automática si la fuente entrega imagen negra ---- */
+  brightness() {
+    const src = this.source();
+    if (!src) return -1;
+    const { sx, sy, w, h } = this.pixels();
+    const t = document.createElement("canvas"); t.width = t.height = 24;
+    const g = t.getContext("2d", { willReadFrequently: true }); g.drawImage(src.node, sx, sy, w, h, 0, 0, 24, 24);
+    const d = g.getImageData(0, 0, 24, 24).data; let max = 0;
+    for (let i = 0; i < d.length; i += 4) max = Math.max(max, d[i], d[i + 1], d[i + 2]);
+    return max;
+  }
+
+  watch() {
+    clearInterval(this.watcher);
+    this.mode = this.reader ? "pista" : "video"; this.blackTicks = 0; this.quietTicks = 0; this.lastFrames = -1; this.emptyTicks = 0;
+    this.watcher = setInterval(() => {
+      if (this.state !== "live" || !this.video) return;
+      const track = this.stream?.getVideoTracks()[0], src = this.source(), b = this.brightness();
+      this.diag.textContent = `${this.origin ?? "?"} · ${src ? src.w + "×" + src.h : "sin fotograma"} · fotogramas ${this.frames} · fuente ${this.mode} · pista ${track?.readyState}${track?.muted ? " (muted)" : ""} · brillo ${b}`;
+      this.quietTicks = this.frames === this.lastFrames ? this.quietTicks + 1 : 0; this.lastFrames = this.frames;
+      this.emptyTicks = this.frames === 0 ? this.emptyTicks + 1 : 0;
+      if (this.emptyTicks >= 6 && !this.warnedEmpty) {
+        this.warnedEmpty = true;
+        console.log("[live-tab] 3 s sin fotogramas de la pestaña");
+        this.say(AURA_LIVE_MSG.noFrames);
+      }
+      if (this.quietTicks === 4 && this.frames && !this.warnedQuiet) { this.warnedQuiet = true; console.log("[live-tab] sin fotogramas nuevos hace 2 s (página estática)"); }
+      this.blackTicks = b === 0 ? this.blackTicks + 1 : 0;
+      if (this.blackTicks >= 3) this.escalate();
+    }, 500);
+  }
+
+  escalate() {
+    this.blackTicks = 0;
+    const order = ["pista", "video", "grab"], next = order[order.indexOf(this.mode) + 1];
+    if (!next || (next === "grab" && !window.ImageCapture)) {
+      console.log("[live-tab] todas las fuentes entregan imagen negra");
+      this.say(AURA_LIVE_MSG.black);
+      clearInterval(this.watcher);
+      return;
+    }
+    console.log("[live-tab] imagen negra con la fuente", this.mode, "→ probando", next);
+    this.mode = next; this.dirty = true;
+    if (next === "grab") this.startGrab();
+  }
+
+  startGrab() {
+    const track = this.stream?.getVideoTracks()[0];
+    if (!track) return;
+    const capture = new ImageCapture(track), stream = this.stream;
+    const tick = async () => {
+      if (this.stream !== stream || this.mode !== "grab" || this.state !== "live") return;
+      try { const old = this.bitmap; this.bitmap = await capture.grabFrame(); old?.close?.(); this.frames++; this.dirty = true; }
+      catch (error) { console.log("[live-tab] grabFrame falló:", error?.name, error?.message); if (this.mode === "grab") this.mode = "video"; return; }
+      setTimeout(tick, 66);
+    };
+    tick();
   }
 
   release() {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
+    clearInterval(this.watcher);
+    this.bitmap?.close?.(); this.bitmap = null;
     this.stream?.getTracks().forEach(t => t.stop());
     this.stream = null;
     this.stopReader();
@@ -404,23 +509,30 @@ class AuraLiveTab {
   surface() {
     let node = this.target;
     if (node?.isConnected) return node;
-    try { node = this.frame.contentDocument?.querySelector("canvas[data-aura-live]") ?? null; } catch { node = null; }
+    try { node = this.frame.contentDocument?.querySelector("[data-aura-live] video") ?? null; } catch { node = null; }
     this.target = node;
     this.dirty = true;
     return node;
   }
 
+  /* Muestra el vivo: el <video> de la escena recibe el stream y el recorte se aplica por CSS (sin copiar píxeles). */
   paint() {
-    const canvas = this.surface(), src = this.source();
-    if (!canvas || !src) return;
-    if (this.reader && !this.dirty) return;          // con lectura directa, sólo se redibuja si llegó un fotograma nuevo
-    const { sx, sy, w, h } = this.pixels();
-    if (canvas.width !== w) canvas.width = w;
-    if (canvas.height !== h) canvas.height = h;
-    canvas.getContext("2d").drawImage(src.node, sx, sy, w, h, 0, 0, w, h);
+    const view = this.surface(), src = this.source();
+    if (!view || !src) return;
+    if (view.srcObject !== this.stream) {
+      view.srcObject = this.stream;
+      view.play?.().catch(error => console.log("[live-tab] video de la escena: play() falló:", error.name, error.message));
+    }
+    const c = this.crop, key = [c.x, c.y, c.w, c.h].join(",");
+    if (view.dataset.crop !== key) {
+      view.dataset.crop = key;
+      Object.assign(view.style, { width: 100 / c.w + "%", height: 100 / c.h + "%", left: -100 * c.x / c.w + "%", top: -100 * c.y / c.h + "%" });
+    }
+    if (this.mode !== "video" && !this.dirty) return;          // se cuenta cada fotograma nuevo mostrado
+    const { w, h } = this.pixels();
     this.dirty = false;
     this.draws = (this.draws ?? 0) + 1; this.lastDraw = [w, h];
-    if (!this.reportedPaint) { this.reportedPaint = true; console.log("[live-tab] primer fotograma dibujado en el lienzo", w + "x" + h, "fuente:", this.latest ? "pista" : "video"); }
+    if (!this.reportedPaint && view.videoWidth) { this.reportedPaint = true; console.log("[live-tab] primer fotograma en pantalla", view.videoWidth + "x" + view.videoHeight, "recorte", w + "x" + h, "origen:", this.origin); }
   }
 
   /* ---- congelar ---- */
@@ -456,6 +568,7 @@ class AuraLiveTab {
     this.say("");
     this.dirty = true;
     this.loop();
+    this.watch();
   }
 
   /* ---- recortar zona: se arrastra sobre el vídeo completo y queda guardado (normalizado) ---- */

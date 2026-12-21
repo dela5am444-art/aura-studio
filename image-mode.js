@@ -453,20 +453,28 @@ class AuraImageMode {
     style.textContent=`body{margin:0;min-height:100vh;display:flex;align-items:center;background:#141414}
 [data-aura-image-scene]{position:relative;width:100%;margin:0}
 [data-aura-image-scene]>img,[data-aura-image-scene]>canvas{display:block;width:100%;height:auto}
+[data-aura-image-scene]>[data-aura-live]{display:block;position:relative;width:100%;overflow:hidden}
+[data-aura-live]>video{position:absolute;display:block;max-width:none;object-fit:fill}
 [data-aura-image-region],.aura-image-drawing,.aura-image-heat{position:absolute}
 .aura-image-heat,.aura-image-drawing{pointer-events:none}
 [data-editing]{touch-action:none}
 [data-editing] *{cursor:crosshair!important}
 [data-editing] [data-aura-image-region]{outline:1px solid #fbecc4;box-shadow:0 0 0 1px #251a09}
 .aura-image-drawing{outline:2px solid #ffcd69}
-[data-aura-xray] [data-aura-image-scene]>img,[data-aura-xray] [data-aura-image-scene]>canvas{visibility:hidden}`;
+[data-aura-xray] [data-aura-image-scene]>img,[data-aura-xray] [data-aura-image-scene]>canvas,[data-aura-xray] [data-aura-image-scene]>[data-aura-live]{visibility:hidden}`;
     doc.head.append(style);
-    const surface=doc.createElement("figure"), raster=doc.createElement(side.live?"canvas":"img");
+    // En vivo: <video> y no <canvas>. El iframe está aislado sin scripts (sandbox="allow-same-origin") y ahí Chrome no
+    // pinta los <canvas> (muestra su contenido alternativo: lienzo negro); un <video> sí se ve.
+    const surface=doc.createElement("figure"), raster=doc.createElement(side.live?"div":"img");
     surface.dataset.auraImageScene="";
     surface.style.aspectRatio=side.width+" / "+side.height;
-    raster.width=side.width; raster.height=side.height;
-    if(side.live) raster.dataset.auraLive=""; // lienzo que pinta AuraLiveTab desde el vídeo de la pestaña
-    else {
+    if(side.live) { // AuraLiveTab conecta el stream de la pestaña a este <video> y aplica el recorte
+      raster.dataset.auraLive=""; raster.style.aspectRatio=side.width+" / "+side.height;
+      const video=doc.createElement("video"); video.muted=true; video.autoplay=true; video.playsInline=true; video.setAttribute("aria-hidden","true");
+      raster.append(video);
+    }
+    else raster.width=side.width, raster.height=side.height;
+    if(!side.live) {
       raster.alt=this.scene.name+(index?" · Propuesta":" · Original");
       raster.src=this.urls.get(side.blob);
     }
