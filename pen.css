@@ -1,0 +1,47 @@
+/* AURA PEN · OBSIDIAN */
+.pen-layer { position: absolute; inset: 0; z-index: 14; pointer-events: none; overflow: hidden; touch-action: none; contain: strict; }
+.pen-layer.armed { pointer-events: auto; cursor: crosshair; }
+.pen-layer.armed.pen-cursor-on { cursor: none; }
+.pen-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pen-cursor, .pen-ripple, .pen-real, .pen-rope { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.pen-cursor[hidden], .pen-real[hidden], .pen-rope[hidden] { display: none; }
+.pen-cursor .pen-dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--pen-ink, #ff3b30); box-shadow: 0 0 0 1px #0009, 0 0 8px var(--pen-ink, #ff3b30); }
+.pen-cursor .pen-size { position: absolute; border-radius: 50%; border: 1px solid #fffc; box-shadow: 0 0 0 1px #0007; transform: translate(-50%, -50%); transition: width 120ms, height 120ms; opacity: .85; }
+.pen-cursor[data-state="nav"] .pen-size, .pen-cursor[data-state="comparator"] .pen-size { display: none; }
+.pen-cursor[data-state="highlighter"] .pen-size { border-radius: 3px; border-style: dashed; }
+.pen-cursor[data-state="eraser"] .pen-size { border-style: dotted; border-width: 2px; }
+.pen-cursor[data-state="laser"] .pen-dot { width: 8px; height: 8px; left: -4px; top: -4px; box-shadow: 0 0 14px 3px var(--pen-ink, #ff3b30); }
+.pen-cursor[data-state="scroll"] .pen-dot { border-radius: 2px; }
+.pen-cursor[data-micro] .pen-size { border-color: #32d4f5; }
+.pen-cursor[data-life="ephemeral"] .pen-size { border-style: dashed; }
+.pen-ripple { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; border: 1.5px solid var(--pen-ink, #ff3b30); }
+.pen-real { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; border: 1px solid #fff9; }
+.pen-rope { border-radius: 50%; border: 1px dashed #32d4f5aa; transform-origin: center; margin: 0; translate: -50% -50%; }
+.capture-only [data-pen-private], .recording [data-pen-private], .recording .pen-calib { display: none !important; }
+.pen-body { display: grid; gap: 8px; }
+.pen-body label { display: grid; gap: 4px; font-size: .78rem; color: var(--muted); }
+.pen-body .pen-row { grid-template-columns: 1fr auto; }
+.pen-body .pen-row input { grid-column: 1 / -1; }
+.pen-body .pen-check { display: flex; align-items: center; gap: 6px; }
+.pen-body kbd { font: inherit; font-size: .68rem; padding: 0 4px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink); }
+.pen-body button, .pen-body select, .pen-body input[type=text], .pen-body input:not([type]) { font: inherit; font-size: .78rem; }
+.pen-body button[aria-pressed="true"] { background: var(--metal-bright); color: #101010; }
+.pen-tips, .pen-actions, .pen-swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pen-swatch { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--c); }
+.pen-swatch[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 1px; }
+.pen-calib { border: 1px solid var(--line); border-radius: 6px; padding: 6px; display: grid; gap: 6px; }
+.pen-calib canvas { width: 100%; height: auto; border-radius: 4px; touch-action: none; cursor: crosshair; background: #0e0e0e; }
+.pen-status { margin: 0; font-size: .74rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .pen-cursor .pen-size { transition: none; } }
+
+/* AUTO THERMAL INTELLIGENCE (panel) */
+.auto-thermal{display:grid;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.auto-thermal .auto-title{margin:0;font:600 10px/1.2 inherit;letter-spacing:.14em;color:#c9ad70}
+.auto-thermal .auto-sliders{display:grid;gap:6px}
+.auto-thermal .auto-region{display:flex;align-items:center;gap:6px;font-size:11px}
+.auto-thermal .auto-region label{flex:1;min-width:0;display:flex;gap:6px;align-items:center}
+.auto-thermal .auto-region span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auto-thermal .auto-region button{min-width:24px;padding:2px 6px}
+.auto-thermal .auto-note{margin:0;font-size:10.5px;line-height:1.35;color:#9b9488}
+.spot-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.spot-presets button { flex: 1 1 auto; }

@@ -1,0 +1,27 @@
+/* AURA HÍBRIDO — #hybrid es el lienzo final 9:16; #canvas es solo la región de la ficha. */
+.hybrid { display: contents; }
+.hybrid[data-on] { display: block; position: relative; overflow: hidden; flex: none; box-shadow: 0 18px 54px #000a; outline: 1px solid #4a494a; }
+.studio[data-hybrid] .canvas { outline: none; box-shadow: none; }
+.recording .hybrid[data-on], .capture-only .hybrid[data-on] { box-shadow: none; outline: none; }
+.hyb-ui { position: absolute; inset: 0; z-index: 12; pointer-events: none; }
+.hyb-ui[hidden] { display: none; }
+.hyb-cam { position: absolute; display: grid; place-items: center; background: repeating-linear-gradient(135deg, #ffffff0d 0 10px, transparent 10px 20px); border-bottom: 1px dashed #e4c88e99; }
+.hyb-cam span { font: 600 .6rem system-ui; letter-spacing: .08em; color: #e4c88ecc; text-transform: uppercase; background: #000a; padding: 3px 8px; border-radius: 4px; }
+.hyb-win { position: absolute; border: 1px solid #e4c88e66; }
+.hyb-safe { position: absolute; border: 1px dashed #78ffaacc; }
+.hyb-subs { position: absolute; background: #5aa0ff22; border-top: 1px dashed #5aa0ff99; }
+.hyb-div { position: absolute; left: 0; right: 0; height: 14px; margin-top: -7px; padding: 0; border: 0; background: transparent; cursor: ns-resize; pointer-events: auto; }
+.hyb-div i { position: absolute; left: 50%; top: 4px; width: 56px; height: 6px; margin-left: -28px; border-radius: 3px; background: #e4c88e; box-shadow: 0 0 0 1px #000a; opacity: .85; }
+.studio[data-hybrid-lock] .hyb-div { cursor: not-allowed; opacity: .4; }
+.hyb-sel { position: absolute; border: 2px solid #e4c88e; background: #e4c88e22; pointer-events: none; }
+.hyb-catch { position: absolute; inset: 0; z-index: 30; cursor: crosshair; background: #0003; display: grid; align-items: start; justify-items: center; }
+.hyb-catch b { margin-top: 10px; font: 600 .7rem system-ui; color: #f4e7c4; background: #000b; padding: 4px 10px; border-radius: 6px; pointer-events: none; }
+.hyb-chooser { position: fixed; z-index: 2147483000; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #776542; border-radius: 10px; background: #14120fee; box-shadow: 0 8px 30px #000a; font: 600 .75rem system-ui; color: #e4c88e; }
+.hyb-chooser button { min-height: 30px; padding: 3px 10px; border: 1px solid #4a4540; border-radius: 7px; background: #1d1b18; color: #eee; font: inherit; cursor: pointer; }
+.hyb-chooser button[data-last] { border-color: #e4c88e; color: #e4c88e; }
+.hyb-chooser button:hover { background: #2a2620; }
+.hyb-card[data-pulse] > summary { animation: hybpulse 1.2s ease 2; }
+@keyframes hybpulse { 50% { color: #fff; text-shadow: 0 0 10px #e4c88e; } }
+.hyb-card [data-hy-name] { flex: 1; min-width: 0; }
+.hyb-card .pro-info { white-space: pre-wrap; font-size: .66rem; }
+.studio[data-clean] .hyb-private, .studio.capture-only .hyb-private, .hyb-ui[hidden] { display: none !important; }

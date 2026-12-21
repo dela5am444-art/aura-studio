@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guion · AURA STUDIO</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="production.css">
+  <link rel="stylesheet" href="premium.css">
+  <script defer src="guion.js"></script>
+</head>
+<body>
+  <main class="presenter-window">
+    <header><h1>AURA <span>STUDIO</span><small class="version">Guion</small></h1><output id="counter"></output></header>
+    <div class="presenter-remote" aria-label="Controles de grabación">
+      <button data-action="back" type="button">Retroceder</button><button class="primary" data-action="next" type="button">Avanzar</button>
+      <button data-action="reset" type="button">Reiniciar</button><button data-action="compare" type="button">Comparar</button>
+      <button data-action="sweep" type="button">Revelar propuesta</button><button data-action="swap" type="button">Alternar vistas</button>
+      <button data-action="thermal" type="button">Mapa térmico</button><button data-action="xray" type="button">Rayos X</button>
+      <button data-action="objection" type="button">Objeción</button><button data-action="fold" type="button">Primer pantallazo</button>
+      <button data-action="hook" type="button">Gancho en pantalla</button>
+    </div>
+    <p id="product" role="status">Conectando con el estudio…</p>
+    <section><h2>Gancho</h2><p id="hook"></p></section>
+    <section><h2>Guion</h2><p id="script"></p></section>
+    <section><h2>Notas</h2><p id="notes"></p></section>
+    <section><h2>En curso</h2><p id="current"></p></section>
+    <section><h2>Siguiente intervención</h2><p id="next"></p><p id="objection"></p></section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; media-src data:; font-src data:; connect-src 'self' http://127.0.0.1:4599 http://localhost:4599; worker-src 'self'; frame-src 'self' about:; base-uri 'none'; form-action 'none'">
+  <title>AURA STUDIO · BETA 0.6</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="av.css">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="pen.css">
+  <link rel="stylesheet" href="audit.css">
+  <link rel="stylesheet" href="clear-all.css">
+  <script defer src="av.js"></script>
+  <script defer src="episode.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="session.js"></script>
+  <script defer src="framing.js"></script>
+  <script defer src="spotlight-pro.js"></script>
+  <script defer src="direction.js"></script>
+  <script defer src="cinematic-camera.js"></script>
+  <script defer src="motion.js"></script>
+  <script defer src="comparison.js"></script>
+  <script defer src="av-visual.js"></script>
+  <script defer src="av-panel.js"></script>
+  <script defer src="lab-core.js"></script>
+  <script defer src="lab-map.js"></script>
+  <script defer src="lab.js"></script>
+  <link rel="stylesheet" href="production.css">
+  <link rel="stylesheet" href="cro-library.css">
+  <link rel="stylesheet" href="hybrid.css">
+  <link rel="stylesheet" href="live-tab.css">
+  <script defer src="studio-controls.js"></script>
+  <script defer src="studio-overlay.js"></script>
+  <script defer src="thermal-field.js"></script>
+  <script defer src="thermal-control.js"></script>
+  <script defer src="auto-thermal.js"></script>
+  <link rel="stylesheet" href="sound-control.css">
+  <script defer src="aura-sound-v2.js"></script>
+  <script defer src="sound-control.js"></script>
+  <link rel="stylesheet" href="image-mode.css">
+  <link rel="stylesheet" href="import-hub.css">
+  <script defer src="image-detection.js"></script>
+  <script defer src="image-mode.js"></script>
+  <script defer src="aura-package.js"></script>
+  <script defer src="remote-capture.js"></script>
+  <script defer src="import-hub.js"></script>
+  <link rel="stylesheet" href="premium.css">
+  <link rel="stylesheet" href="stage-pro.css">
+  <script defer src="vendor/perfect-freehand.js"></script>
+  <script defer src="pen-core.js"></script>
+  <script defer src="pen-render.js"></script>
+  <script defer src="pen-ui.js"></script>
+  <script defer src="audit-shapes.js"></script>
+  <script defer src="audit.js"></script>
+  <script defer src="audit-publish.js"></script>
+  <script defer src="structural.js"></script>
+  <script defer src="reveal-control.js"></script>
+  <script defer src="stage-pro.js"></script>
+  <script defer src="hybrid-stage.js"></script>
+  <script defer src="live-tab.js"></script>
+  <script defer src="director.js"></script>
+  <script defer src="presenter.js"></script>
+  <script defer src="cro-library.js"></script>
+  <script defer src="clear-all.js"></script>
+  <script defer src="premium-ui.js"></script>
+</head>
+<body>
+  <svg class="ui-icon-bank" aria-hidden="true" width="0" height="0"><defs>
+<symbol id="ui-folder" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/><path d="M3 7V5h6l2 2h8a2 2 0 0 1 2 2"/></symbol>
+<symbol id="ui-import" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></symbol>
+<symbol id="ui-paper" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+<symbol id="ui-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="ui-out" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9m7 0v5H5V7h5"/></symbol>
+<symbol id="ui-audit" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4zM8 9h8M8 12h5"/></symbol>
+<symbol id="ui-pen" viewBox="0 0 24 24"><path d="m4 20 1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1ZM14 7l3 3"/></symbol>
+<symbol id="ui-pointer" viewBox="0 0 24 24"><path d="m5 3 14 11-7 1-4 6z"/></symbol>
+<symbol id="ui-select" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="2.4 3"/></symbol>
+<symbol id="ui-magnify" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></symbol>
+<symbol id="ui-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="ui-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+<symbol id="ui-thermal" viewBox="0 0 24 24"><path d="M10 14.6V5a2 2 0 1 1 4 0v9.6a4 4 0 1 1-4 0ZM12 10v7"/><circle cx="12" cy="17.3" r="1.2"/></symbol>
+<symbol id="ui-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6 8h3m6 8h3"/></symbol>
+<symbol id="ui-fold" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-2 6 6"/><circle cx="16" cy="9" r="1.5"/></symbol>
+<symbol id="ui-hook" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6z"/></symbol>
+<symbol id="ui-back" viewBox="0 0 24 24"><path d="m13 6-6 6 6 6m6-12-6 6 6 6"/></symbol>
+<symbol id="ui-next" viewBox="0 0 24 24"><path d="m5 6 6 6-6 6m6-12 6 6-6 6"/></symbol>
+<symbol id="ui-reset" viewBox="0 0 24 24"><path d="M4.4 9a8 8 0 1 1 .7 7M4 5v4h4"/></symbol>
+<symbol id="ui-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="ui-sound" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></symbol>
+<symbol id="ui-camera" viewBox="0 0 24 24"><path d="M4 9V5h5m6 0h5v4m0 6v4h-5m-6 0H4v-4"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="ui-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/></symbol>
+</defs></svg>
+  <main class="studio">
+    <header class="stage-bar">
+        <h1>AURA <span>STUDIO</span><small class="version">BETA 0.6</small></h1>
+        <div class="stage-tools">
+          <label class="header-episode"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-folder"/></svg><select id="header-episode" aria-label="Episodio en el estudio"></select></label>
+          <label class="viewport">Ancho móvil <input id="viewport" type="number" min="280" max="768" step="1" value="390"> px</label>
+          <button id="record" type="button" aria-pressed="false" disabled>Modo grabación</button>
+          <button id="presenter-window" type="button"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-paper"/></svg>Abrir guion aparte</button>
+          <button id="fullscreen" type="button" disabled><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-expand"/></svg>Pantalla completa</button>
+          <a id="capture-window" target="_blank" rel="noopener"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-out"/></svg>Abrir lienzo en otra ventana</a>
+          <div class="header-imports">
+            <button type="button" data-ui-proxy="#import-files"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-import"/></svg>Importar archivos</button>
+            <button type="button" data-ui-proxy="#import-folder"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-folder"/></svg>Carpeta</button>
+          </div>
+        </div>
+    </header>
+    <section class="stage" aria-label="Lienzo de grabación">
+      <nav class="tool-rail" aria-label="Herramientas del lienzo">
+        <button type="button" data-ui-proxy="#inspect-enabled" title="Inspector semántico" aria-label="Inspector semántico"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-pointer"/></svg></button>
+        <button type="button" data-ui-mode="frame" title="Modo encuadre" aria-label="Modo encuadre"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-select"/></svg></button>
+        <button type="button" data-ui-mode="cinematic" title="Modo cinematográfico" aria-label="Modo cinematográfico"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-magnify"/></svg></button>
+        <button type="button" data-ui-mode="spot" title="Modo Spotlight" aria-label="Modo Spotlight"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-light"/></svg></button>
+        <button type="button" data-ui-proxy='[data-studio-action="xray"]' title="Rayos X" aria-label="Rayos X"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-layers"/></svg></button>
+        <button type="button" id="pen-toggle" title="AURA PEN · pluma (P)" aria-label="AURA PEN" aria-pressed="false"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-pen"/></svg></button>
+        <button type="button" id="audit-toggle" title="AURA AUDIT · herramienta de auditoría (U)" aria-label="AURA AUDIT" aria-pressed="false"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-audit"/></svg></button>
+        <button type="button" data-ui-proxy="#thermal-toggle" title="Mapa térmico" aria-label="Mapa térmico"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-thermal"/></svg></button>
+        <button type="button" data-ui-proxy="#compare-toggle" title="Comparar vistas" aria-label="Comparar vistas"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-compare"/></svg></button>
+        <button type="button" data-ui-proxy='[data-studio-action="fold"]' title="Primer pantallazo" aria-label="Primer pantallazo"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-fold"/></svg></button>
+        <button type="button" data-ui-proxy='[data-studio-action="hook"]' title="Gancho en pantalla" aria-label="Gancho en pantalla"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-hook"/></svg></button>
+      </nav>
+      <div class="stage-area">
+        <div class="view-tools" aria-label="Vista del lienzo">
+          <output id="ui-zoom" aria-label="Aumento de cámara">100%</output>
+          <button type="button" id="spot-toggle" aria-pressed="false" title="Spotlight sobre la selección (S)" aria-label="Spotlight sobre la selección"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-light"/></svg></button>
+          <button type="button" data-ui-panel="camera-control" title="Ajustes de cámara" aria-label="Ajustes de cámara"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-camera"/></svg></button>
+          <button type="button" data-ui-proxy="#inspect-enabled" title="Inspector semántico" aria-label="Inspector semántico"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-pointer"/></svg></button>
+        </div>
+        <div id="canvas" class="canvas">
+          <div id="empty" class="empty">Cargando episodio…</div>
+          <div id="camera" class="camera">
+            <iframe id="preview" title="Ficha de producto" sandbox="allow-same-origin" hidden></iframe>
+          </div>
+          <div id="spotlight" class="spotlight" aria-hidden="true">
+            <div class="spotlight-shade"></div>
+            <div class="spotlight-edge"><span id="spotlight-label" hidden></span></div>
+          </div>
+          <div id="inspection-edge" class="spotlight-edge inspection-edge" aria-hidden="true" hidden><span></span></div>
+          <div id="comparison" class="comparison" tabindex="-1" role="region" aria-label="Comparador original y propuesta" hidden>
+            <div class="compare-side compare-proposal"><div class="camera"><iframe title="Propuesta final" sandbox="allow-same-origin" tabindex="-1"></iframe></div></div>
+            <div class="compare-side compare-original"><div class="camera"><iframe title="Original" sandbox="allow-same-origin" tabindex="-1"></iframe></div></div>
+            <span class="compare-tag tag-original">ORIGINAL</span>
+            <span class="compare-tag tag-proposal">PROPUESTA</span>
+            <div class="compare-divider" aria-hidden="true"></div>
+            <input class="compare-slider" type="range" min="0" max="100" step="0.1" value="100" aria-label="Cortina entre el original y la propuesta">
+          </div>
+          <div id="pen-layer" class="pen-layer" aria-hidden="true"></div>
+          <div id="studio-fold" hidden><span>PRIMER PANTALLAZO</span></div>
+          <aside id="studio-hook" aria-label="Gancho del episodio" hidden></aside>
+          <div id="av-key" hidden><b></b><small>Mapa sin configurar en una de las vistas.</small></div>
+          <div id="av-connector-line" aria-hidden="true" hidden></div>
+          <aside id="av-bubble" aria-label="Objeción del comprador" hidden><b></b><p></p><small></small></aside>
+          <div id="aura-pointer" class="aura-pointer" aria-hidden="true" hidden>
+            <svg width="23" height="29" viewBox="0 0 23 29" aria-hidden="true">
+              <path d="M1 1v22l6-5 4 9 4-2-4-9h9Z" fill="#09090a" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <nav id="scene-timeline" class="scene-timeline" aria-label="Secuencia de escenas" hidden>
+        <div class="timeline-heading"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-film"/></svg><div><strong>Secuencia de escenas</strong><small id="timeline-count"></small></div></div>
+        <div id="timeline-items" class="timeline-items"></div>
+      </nav>
+    </section>
+    <aside id="presenter" class="presenter" aria-label="Panel de dirección">
+      <section class="episode-card">
+        <div class="section-heading">
+          <label for="episode-select">Episodio</label>
+          <div class="import-actions">
+            <button id="import-files" type="button"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-import"/></svg>Importar archivos</button>
+            <button id="import-folder" type="button"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-folder"/></svg>Carpeta</button>
+          </div>
+          <input id="files" type="file" multiple hidden>
+          <input id="folder" type="file" webkitdirectory multiple hidden aria-label="Importar carpeta del episodio">
+        </div>
+        <select id="episode-select">
+          <option value="bo">BANG &amp; OLUFSEN · BEOPLAY H100</option>
+          <option value="nova">NOVA · Studio One ANC</option>
+          <option value="atlas">ATLAS · Mochila Travesía 22</option>
+          <option value="imported" hidden>Último episodio importado</option>
+        </select>
+        <div class="episode-identity">
+          <img id="episode-art" alt="" hidden width="70" height="60">
+          <div><p id="product" class="product">Sin episodio</p>
+          <p id="identity" class="muted"></p></div>
+        </div>
+        <p id="error" role="alert" hidden></p>
+        <p id="storage-status" class="storage-status" role="status" hidden></p>
+      </section>
+
+      <details id="import-hub" class="direction-controls import-hub">
+        <summary><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-import"/></svg>AURA IMPORT</summary>
+        <div class="direction-settings">
+          <div class="hub-tabs" role="tablist" aria-label="Origen de la importación">
+            <button type="button" role="tab" data-hub-tab="url" aria-selected="true">Importar URL</button>
+            <button type="button" role="tab" data-hub-tab="figma" aria-selected="false">Importar Figma</button>
+            <button type="button" role="tab" data-hub-tab="html" aria-selected="false">Importar HTML</button>
+            <button type="button" role="tab" data-hub-tab="images" aria-selected="false">Importar imágenes</button>
+          </div>
+
+          <section data-hub-pane="url" aria-label="Importar URL">
+            <p class="hub-note">Abre la ficha real en Chromium, la captura en alta resolución y la convierte en un episodio. Necesita el puente local.</p>
+            <label for="hub-url">URL de la ficha</label>
+            <input id="hub-url" type="url" placeholder="https://tienda.com/producto" autocomplete="off" spellcheck="false">
+            <div class="hub-grid">
+              <label>Dispositivo<select id="hub-device"><option value="mobile">Móvil 390 × 844</option><option value="desktop">Escritorio 1440 × 900</option><option value="custom">Personalizado</option></select></label>
+              <label>Captura<select id="hub-capture"><option value="full">Página completa</option><option value="sections">Secciones</option><option value="both">Completa y secciones</option></select></label>
+              <label>Ancho<input id="hub-width" type="number" min="280" max="3000" value="390"></label>
+              <label>Alto<input id="hub-height" type="number" min="400" max="3000" value="844"></label>
+              <label>Resolución<select id="hub-dpr"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3× (zoom cinematográfico)</option></select></label>
+            </div>
+            <label class="direction-toggle"><input id="hub-overlays" type="checkbox"> Ocultar banners y diálogos flotantes (no acepta cookies ni elude accesos)</label>
+            <button type="button" class="primary" data-hub="url">Importar URL</button>
+            <p id="hub-bridge" class="hub-bridge" role="status" data-state="off">Puente local sin comprobar.</p>
+            <button type="button" data-hub="check-bridge">Comprobar el puente</button>
+          </section>
+
+          <section data-hub-pane="figma" aria-label="Importar Figma" hidden>
+            <p class="hub-note">Recomendado: el plugin <b>AURA EXPORT</b> (carpeta figma-plugin/) genera <b>AURA_EPISODE.zip</b> con imágenes, geometría y parejas. También se aceptan PNG, JPG y SVG exportados, o un enlace con token.</p>
+            <div class="image-actions">
+              <button type="button" data-hub="figma-files">AURA_EPISODE.zip o imágenes</button>
+              <button type="button" data-hub="figma-folder">Carpeta exportada</button>
+            </div>
+            <input id="hub-figma-files" type="file" multiple accept=".zip,.json,.png,.jpg,.jpeg,.webp,.svg,application/zip,application/json,image/*" hidden>
+            <input id="hub-figma-folder" type="file" webkitdirectory multiple hidden aria-label="Carpeta exportada de Figma">
+            <details class="hub-card"><summary>Importar por enlace de Figma (API)</summary>
+              <label for="hub-figma-url">Enlace del frame o de la sección</label>
+              <input id="hub-figma-url" type="url" placeholder="https://www.figma.com/design/…?node-id=…" autocomplete="off" spellcheck="false">
+              <label for="hub-figma-token">Token personal (solo lectura; no se guarda)</label>
+              <input id="hub-figma-token" type="password" autocomplete="off" spellcheck="false">
+              <div class="hub-grid">
+                <label>Escala<select id="hub-figma-scale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
+                <label class="direction-toggle"><input id="hub-figma-svg" type="checkbox"> Incluir SVG</label>
+              </div>
+              <button type="button" data-hub="figma-link">Importar enlace</button>
+            </details>
+          </section>
+
+          <section data-hub-pane="html" aria-label="Importar HTML" hidden>
+            <p class="hub-note">Ficha HTML con su JSON y recursos locales (contrato <code>episode.schema.json</code>). Se abre con el importador de siempre.</p>
+            <div class="image-actions">
+              <button type="button" data-hub="html-files">HTML y recursos</button>
+              <button type="button" data-hub="html-folder">Carpeta</button>
+              <button type="button" data-hub="html-lab">Episode Lab</button>
+            </div>
+          </section>
+
+          <section data-hub-pane="images" aria-label="Importar imágenes" hidden>
+            <p class="hub-note">Varias capturas PNG, JPG o SVG: se emparejan solas por nombre («Hero original» + «Hero propuesta») y se crean las escenas antes/después.</p>
+            <div class="image-actions">
+              <button type="button" data-hub="image-files">Varias imágenes</button>
+              <button type="button" data-hub="image-pair">Una pareja manual</button>
+            </div>
+            <input id="hub-image-files" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+          </section>
+
+          <progress id="hub-progress" max="1" value="0" hidden></progress>
+          <div class="hub-run-actions"><button type="button" data-hub="cancel" hidden>Cancelar importación</button><button type="button" data-hub="retry" hidden>Reintentar</button><button type="button" data-hub="refresh" hidden title="Ignora la memoria y captura la URL de nuevo">Actualizar desde la web</button></div>
+          <p id="hub-status" class="hub-status" role="status" aria-live="polite"></p>
+
+          <article id="hub-preview" class="hub-preview" hidden>
+            <h3 id="hub-preview-title"></h3>
+            <ul id="hub-preview-info"></ul>
+            <div id="hub-quality" class="hub-quality" role="alert" hidden></div>
+            <div id="hub-thumbs" class="hub-thumbs"></div>
+            <fieldset id="hub-mode" class="hub-mode" hidden>
+              <legend>Abrir como</legend>
+              <label><input type="radio" name="hub-mode" value="scenes"> Captura visual fiel (imágenes con geometría)</label>
+              <label><input type="radio" name="hub-mode" value="html"> HTML estructurado (reconstrucción estática)</label>
+              <p id="hub-mode-note"></p>
+            </fieldset>
+            <div class="image-actions">
+              <button id="hub-open" type="button" class="primary" data-hub="open">Abrir en el estudio</button>
+              <div id="hub-assign-box" class="hub-assign" hidden>
+                <label>Tablero de la propuesta<select id="hub-assign-frame"></select></label>
+                <label>Asociar con<select id="hub-assign"></select></label>
+              </div>
+              <button id="hub-attach" type="button" data-hub="attach" hidden>Añadir como propuestas al episodio abierto</button>
+              <button type="button" data-hub="discard">Descartar</button>
+            </div>
+          </article>
+
+          <label for="hub-saved">Episodios importados y guardados</label>
+          <select id="hub-saved"></select>
+          <div class="image-actions">
+            <button id="hub-open-saved" type="button" data-hub="open-saved" disabled>Abrir escenas</button>
+            <button id="hub-detach" type="button" data-hub="detach" title="La ficha HTML abierta vuelve a compararse con su propia transformación">Quitar diseño asociado a la ficha</button>
+            <button id="hub-open-saved-html" type="button" data-hub="open-saved-html" disabled>Abrir como HTML</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="controls">
+        <div class="section-heading">
+          <h2>Controles</h2>
+          <output id="counter" aria-live="polite">0/0</output>
+        </div>
+        <div id="ui-progress" class="control-progress" aria-hidden="true"></div>
+        <div class="buttons">
+          <button id="back" type="button" disabled><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-back"/></svg>Retroceder <kbd data-hotkey="back">A</kbd></button>
+          <button id="reset" type="button" disabled><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-reset"/></svg>Reiniciar <kbd data-hotkey="reset">0</kbd></button>
+          <button id="next" class="primary" type="button" disabled><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-next"/></svg>Avanzar <kbd data-hotkey="next">D</kbd></button>
+        </div>
+        <div class="compare-actions">
+          <button id="compare-toggle" type="button" aria-pressed="false" disabled><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-compare"/></svg>Comparar <kbd data-hotkey="compare">C</kbd></button>
+          <button id="compare-swap" type="button" aria-pressed="false" disabled><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-layers"/></svg>Alternar vistas <kbd data-hotkey="swap">B</kbd></button>
+        </div>
+      </div>
+
+      <div class="compare-actions production-tools">
+        <button type="button" data-studio-action="xray"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-layers"/></svg>Rayos X <kbd data-hotkey="xray">X</kbd></button>
+        <button type="button" data-studio-action="fold"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-fold"/></svg>Primer pantallazo <kbd data-hotkey="fold">F</kbd></button>
+        <button type="button" data-studio-action="hook"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-hook"/></svg>Gancho <kbd data-hotkey="hook">H</kbd></button>
+        <button type="button" data-studio-action="sweep" disabled><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-eye"/></svg>Revelar propuesta</button>
+      </div>
+      <nav class="quick-panels" aria-label="Configuración del estudio">
+        <button type="button" data-ui-panel="studio-bindings">Atajos y mouse</button>
+        <button type="button" data-ui-panel="import-hub">Importar</button>
+        <button type="button" data-ui-panel="episode-lab">Episode Lab</button>
+        <button type="button" data-ui-panel="av-controls">Identidad audiovisual</button>
+      </nav>
+      <details id="sound-control" class="direction-controls">
+        <summary><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-sound"/></svg>AURA SOUND CONTROL</summary>
+        <div class="direction-settings sound-body">
+          <fieldset>
+            <legend>Configuración sonora</legend>
+            <div class="sound-general">
+              <label>Volumen maestro <input id="sound-master" type="range" min="0" max="100"><output id="sound-master-value"></output></label>
+              <label><input id="sound-mute" type="checkbox"> Silencio general</label>
+            </div>
+            <div class="sound-family">
+              <select id="sound-family" aria-label="Familia sonora completa">
+                <option value="A">A · Precision</option><option value="B">B · Cinematic</option><option value="C">C · Intelligence</option>
+              </select>
+              <button id="sound-apply" type="button">Aplicar familia</button>
+            </div>
+            <div class="sound-sequence">
+              <button id="sound-sequence" type="button" disabled>▶ Secuencia de prueba</button>
+              <button id="sound-stop" type="button">■ Detener</button>
+            </div>
+            <div class="sound-sequence">
+              <button id="sound-export" type="button">Exportar configuración</button>
+              <button id="sound-import" type="button">Importar configuración</button>
+              <button id="sound-reset" type="button">Restaurar valores</button>
+            </div>
+            <input id="sound-file" type="file" accept=".json,application/json" hidden>
+          </fieldset>
+          <p class="sound-status" role="status">Preparando 36 sonidos…</p>
+          <button id="sound-retry" type="button" hidden>Volver a preparar</button>
+          <div class="sound-rows"></div>
+        </div>
+      </details>
+
+      <details id="thermal-control" class="direction-controls">
+        <summary><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-thermal"/></svg>AURA THERMAL CONTROL</summary>
+        <div class="direction-settings">
+          <button id="thermal-toggle" type="button" aria-pressed="false">Mapa térmico <kbd data-hotkey="thermal">M</kbd></button>
+          <label for="thermal-preset">Configuración</label>
+          <select id="thermal-preset" data-thermal="preset">
+            <option value="scientific">A · Scientific</option><option value="cinematic">B · Cinematic</option><option value="precision">C · Precision</option>
+          </select>
+          <label for="thermal-palette">Paleta</label>
+          <select id="thermal-palette" data-thermal="palette">
+            <option value="">Según el preset</option><option value="scientific">Scientific</option><option value="cinematic">Cinematic</option>
+            <option value="precision">Precision</option><option value="vivid">Vivid</option>
+          </select>
+          <div class="thermal-sliders"></div>
+          <label class="direction-toggle"><input id="thermal-preset-time" type="checkbox"> Usar duración del preset</label>
+          <div class="av-previews">
+            <button id="thermal-export" type="button">Exportar</button><button id="thermal-import" type="button">Importar</button>
+            <button id="thermal-reset" type="button">Restaurar</button>
+          </div>
+          <input id="thermal-file" type="file" accept=".json,application/json" hidden>
+          <div id="auto-thermal-ui" class="auto-thermal"></div>
+          <p class="sound-status" role="status"></p>
+        </div>
+      </details>
+
+      <details id="pen-control" class="direction-controls">
+        <summary><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-pen"/></svg>AURA PEN</summary>
+        <div class="direction-settings pen-body"></div>
+      </details>
+
+      <details id="audit-control" class="direction-controls">
+        <summary><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-audit"/></svg>AURA AUDIT</summary>
+        <div class="direction-settings au-body"></div>
+      </details>
+
+      <details id="studio-bindings" class="direction-controls">
+        <summary>Atajos y mouse</summary>
+        <div class="direction-settings">
+          <p>Los botones laterales recorren las intervenciones. Clic central con zoom activa la mano. Esc vuelve al contexto.</p>
+          <div class="key-bindings"></div>
+          <label class="direction-toggle"><input type="checkbox"> Intercambiar botones laterales</label>
+          <p role="status"></p>
+          <button type="button">Restaurar atajos</button>
+        </div>
+      </details>
+
+      <details id="image-mode" class="direction-controls">
+        <summary><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-fold"/></svg>AURA IMAGE MODE</summary>
+        <div class="direction-settings">
+          <div class="image-actions">
+            <button type="button" data-image-action="shokz">Demo Shokz</button>
+            <button type="button" data-image-action="custom">Abrir mi proyecto</button>
+            <button type="button" data-image-action="html">Volver a HTML</button>
+          </div>
+          <details>
+            <summary>Añadir una pareja</summary>
+            <label for="image-scene-name">Nombre de la escena</label>
+            <input type="text" id="image-scene-name">
+            <label for="image-original-file">Imagen original</label>
+            <input id="image-original-file" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+            <label for="image-proposal-file">Imagen propuesta</label>
+            <input id="image-proposal-file" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+            <p>PNG, JPG o WebP. Usá las mismas dimensiones en ambas imágenes.</p>
+            <button type="button" data-image-action="add">Añadir y detectar</button>
+          </details>
+          <div id="image-workspace" hidden>
+            <label for="image-scene-list">AURA SCENES</label>
+            <select id="image-scene-list"></select>
+            <div class="image-actions">
+              <button type="button" data-image-action="previous">Escena anterior</button>
+              <button type="button" data-image-action="following">Escena siguiente</button>
+              <button type="button" data-image-action="up">Subir en el orden</button>
+              <button type="button" data-image-action="down">Bajar en el orden</button>
+            </div>
+            <div class="image-actions">
+              <button type="button" data-image-action="original" aria-pressed="true">Original</button>
+              <button type="button" data-image-action="proposal" aria-pressed="false">Propuesta</button>
+              <button type="button" data-image-action="save">Guardar proyecto</button>
+            </div>
+            <p id="image-size"></p>
+            <details>
+              <summary>AURA SMART DETECTION</summary>
+              <div class="image-actions">
+                <button type="button" data-image-action="detect">Volver a detectar</button>
+                <button type="button" data-image-action="new-region">Dibujar región</button>
+                <button type="button" data-image-action="redraw">Corregir encuadre</button>
+                <button type="button" data-image-action="cancel">Cancelar dibujo</button>
+              </div>
+              <label for="image-role">Tipo de región</label>
+              <select id="image-role"></select>
+              <label for="image-region-name">Nombre de la región</label>
+              <input type="text" id="image-region-name">
+              <div class="image-actions">
+                <button type="button" data-image-action="label">Aplicar tipo y nombre</button>
+                <button type="button" data-image-action="merge">Unir marcadas</button>
+                <button type="button" data-image-action="remove">Eliminar marcadas</button>
+              </div>
+              <div id="image-regions" aria-label="Regiones detectadas"></div>
+            </details>
+            <button type="button" data-image-action="thermal">AURA AUTO THERMAL <kbd data-hotkey="thermal">M</kbd></button>
+            <p>Hipótesis de atención no medida.</p>
+          </div>
+          <p id="image-status" role="status"></p>
+        </div>
+      </details>
+
+      <details id="episode-lab" class="direction-controls lab">
+        <summary>Episode Lab</summary>
+        <div class="direction-settings">
+          <div class="lab-actions">
+            <button type="button" data-lab="source">HTML y recursos</button>
+            <button type="button" data-lab="folder">Carpeta</button>
+            <button type="button" data-lab="current">Ficha actual</button>
+            <button type="button" data-lab="sample">Demo LÚMINA</button>
+          </div>
+          <input id="lab-source" type="file" multiple hidden>
+          <input id="lab-folder" type="file" webkitdirectory multiple hidden>
+          <input id="lab-file" type="file" accept=".json,.html,.htm" hidden>
+          <label for="lab-saved">Episodios guardados</label>
+          <select id="lab-saved"><option value="">Elegí un episodio</option></select>
+          <div class="lab-actions">
+            <button type="button" data-lab="saved">Abrir guardado</button>
+            <button type="button" data-lab="duplicate">Duplicar</button>
+            <button type="button" data-lab="backup">Exportar respaldo</button>
+          </div>
+          <label for="lab-name">Nombre del episodio</label>
+          <input id="lab-name" type="text">
+          <label for="lab-url">URL original</label>
+          <input id="lab-url" type="url">
+          <label for="lab-audit">Auditoría comercial de Maestría</label>
+          <textarea id="lab-audit" rows="3"></textarea>
+          <details class="lab-card"><summary>Mapa semántico y fragmentos</summary>
+            <p>Elegí regiones completas. Marcá fragmentos puntuales para ampliar el contexto.</p>
+            <div id="lab-regions" class="lab-list"></div>
+            <div id="lab-targets" class="lab-list"></div>
+          </details>
+          <button type="button" data-lab="gemini" class="primary">PREPARAR CON GEMINI</button>
+          <label for="lab-output">Paquete para Gemini</label>
+          <textarea id="lab-output" rows="3" readonly></textarea>
+          <div class="lab-actions">
+            <button type="button" data-lab="copy">Copiar paquete</button>
+            <button type="button" data-lab="export">Exportar paquete</button>
+          </div>
+          <label for="lab-json">Respuesta JSON</label>
+          <textarea id="lab-json" rows="3"></textarea>
+          <div class="lab-actions">
+            <button type="button" data-lab="paste">Importar JSON pegado</button>
+            <button type="button" data-lab="file">Importar archivo o respaldo</button>
+          </div>
+          <details class="lab-card"><summary>Editor visual e intervenciones</summary>
+            <label for="lab-step">Intervención</label><select id="lab-step"></select>
+            <div class="lab-actions">
+              <button type="button" data-lab="earlier">↑ Subir</button><button type="button" data-lab="later">↓ Bajar</button>
+              <button type="button" data-lab="cloneStep">Duplicar</button><button type="button" data-lab="deleteStep">Eliminar</button>
+            </div>
+            <label for="lab-edit">Detalle de la intervención</label>
+            <select id="lab-edit"></select>
+            <textarea id="lab-detail" aria-label="Texto del detalle" rows="2"></textarea>
+            <button type="button" data-lab="narrative">Guardar detalle</button>
+            <label for="lab-operation-index">Operación a editar</label><select id="lab-operation-index"></select>
+            <button type="button" data-lab="deleteOperation">Eliminar operación seleccionada</button>
+            <label for="lab-operation">Acción</label><select id="lab-operation"></select>
+            <label for="lab-selector">Selector</label><input id="lab-selector" type="text" list="lab-selectors"><datalist id="lab-selectors"></datalist>
+            <button type="button" data-lab="pick">Elegir del lienzo</button>
+            <label for="lab-property" id="lab-property-label">Propiedad o destino</label><input id="lab-property" type="text">
+            <label for="lab-position">Posición</label><select id="lab-position"><option>append</option><option>prepend</option><option>before</option><option>after</option></select>
+            <label for="lab-value">Contenido o valor</label><textarea id="lab-value" rows="3"></textarea>
+            <label for="lab-component">Componentes comerciales</label><select id="lab-component"></select>
+            <div class="lab-actions">
+              <button type="button" data-lab="component">Usar componente</button>
+              <button type="button" data-lab="saveComponent">Guardar componente</button>
+            </div>
+            <button type="button" data-lab="saveEdit" class="primary">Guardar en la intervención</button>
+          </details>
+          <p id="lab-status" role="status"></p>
+          <div class="lab-actions">
+            <button type="button" data-lab="report">Copiar informe</button>
+            <button type="button" data-lab="save">Guardar episodio</button>
+            <button type="button" data-lab="validate" class="primary">Validar y abrir</button>
+          </div>
+        </div>
+      </details>
+
+      <details id="av-controls" class="direction-controls">
+        <summary>Identidad audiovisual</summary>
+        <div class="direction-settings av-settings">
+          <div class="compare-actions"><button id="av-thermal" type="button">Radiografía <kbd data-hotkey="thermal">M</kbd></button><button id="av-objection" type="button">Objeción <kbd data-hotkey="objection">O</kbd></button></div>
+          <h3>Radiografía térmica</h3>
+          <label for="av-state">Estado que se edita</label><select id="av-state"></select>
+          <label for="av-zone">Mancha térmica</label><select id="av-zone"></select>
+          <div class="compare-actions"><button id="av-add" type="button">Añadir mancha</button><button id="av-remove" type="button">Eliminar mancha</button></div>
+          <div id="av-parameters" hidden></div>
+          <div class="av-previews"><button data-av-view="avActual" type="button">Actual</button><button data-av-view="avOriginal" type="button">Original</button><button data-av-view="avProposal" type="button">Propuesta</button></div>
+          <h3>Objeción del comprador</h3>
+          <label for="av-variant">Apariencia general</label><select id="av-variant"><option value="studio">Burbuja AURA</option><option value="message">Conversación simulada</option></select>
+          <label for="av-position">Posición general</label><select id="av-position"><option value="auto">Automática</option><option value="top">Arriba</option><option value="bottom">Abajo</option></select>
+          <label for="av-text">Texto de la próxima objeción</label><textarea id="av-text" maxlength="300" rows="2"></textarea>
+          <label for="av-ob-position">Posición de esta objeción</label><select id="av-ob-position"><option value="">Heredar</option><option value="auto">Automática</option><option value="top">Arriba</option><option value="bottom">Abajo</option></select>
+          <button id="av-link" type="button">Vincular a un bloque</button>
+          <label class="direction-toggle"><input id="av-connector" type="checkbox"> Línea de conexión</label>
+          <label class="direction-toggle"><input id="av-confirm" type="checkbox"> Confirmar información incorporada</label>
+          <p id="av-status" role="status" hidden></p>
+          <button id="av-reset" type="button">Restaurar preferencias</button>
+        </div>
+      </details>
+
+      <details id="motion-controls" class="direction-controls">
+        <summary>Transformaciones y comparador</summary>
+        <div class="direction-settings">
+          <label for="motion-duration">Duración de la transformación <output for="motion-duration"></output></label>
+          <input id="motion-duration" type="range" min="250" max="750" step="10" data-motion-pref="duration">
+          <label for="motion-flash">Intensidad de la confirmación <output for="motion-flash"></output></label>
+          <input id="motion-flash" type="range" min="0" max="50" step="5" data-motion-pref="flash">
+          <label class="direction-toggle"><input id="motion-strike" type="checkbox" data-motion-pref="strike"> Tachado rojo al quitar un elemento</label>
+          <label for="motion-sweep">Duración del barrido <output for="motion-sweep"></output></label>
+          <input id="motion-sweep" type="range" min="1000" max="2500" step="50" data-motion-pref="sweep">
+          <label class="direction-toggle"><input id="motion-auto" type="checkbox" data-motion-pref="auto"> Barrido automático</label>
+          <label class="direction-toggle"><input type="checkbox" data-motion-pref="reverse"> Revelar desde la izquierda</label>
+          <button type="button">Restaurar valores</button>
+        </div>
+      </details>
+      <details id="camera-control" class="direction-controls">
+        <summary><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-camera"/></svg>AURA CAMERA CONTROL</summary>
+        <div class="direction-settings">
+          <p>Clic encuadra el objetivo y doble clic enfoca una palabra. Rueda para acercar y flechas o clic central para desplazar el encuadre.</p>
+          <div data-camera-settings></div>
+          <div class="ac-row">
+            <button type="button" data-camera-import>Importar</button>
+            <button type="button" data-camera-export>Exportar</button>
+            <button type="button" data-camera-reset>Restaurar</button>
+          </div>
+          <input type="file" accept=".json,application/json" data-camera-file hidden>
+          <p role="status" data-camera-status></p>
+        </div>
+      </details>
+      <details id="direction-controls" class="direction-controls">
+        <summary>Dirección visual</summary>
+        <div class="direction-settings">
+          <p>Clic fija el objetivo. Rueda ajusta el zoom. Clic central activa la mano para arrastrar y el segundo clic vuelve al contexto. Shift + rueda desplaza la ficha. Shift + clic enfoca, Alt + clic elige el grupo y Esc vuelve. Ctrl + clic prueba los controles de la demo.</p>
+          <label for="direction-mode">Modo de dirección</label>
+          <select id="direction-mode" title="Comportamiento de enfoque al seleccionar">
+            <option value="frame">Zoom normal · sin Spotlight</option>
+            <option value="manual">Spotlight manual · S aísla la selección</option>
+            <option value="cinematic">Zoom + Spotlight · cinematográfico</option>
+            <option value="spot">Solo Spotlight · sin zoom</option>
+          </select>
+          <p class="direction-hint">En cualquier modo: <kbd data-hotkey="spot">S</kbd> activa o apaga Spotlight sobre la selección actual sin mover la cámara. Con AURA PEN: clic derecho selecciona y acerca.</p>
+          <label for="outline-width">Grosor del rectángulo <output for="outline-width"></output></label>
+          <input id="outline-width" type="range" min="1" max="4" step="0.5">
+          <label for="outline-gap">Margen exterior <output for="outline-gap"></output></label>
+          <input id="outline-gap" type="range" min="0" max="12" step="1">
+          <label for="blur-intensity">Desenfoque <output for="blur-intensity"></output></label>
+          <input id="blur-intensity" type="range" min="0" max="24" step="1">
+          <label for="shade-intensity">Oscurecimiento <output for="shade-intensity"></output></label>
+          <input id="shade-intensity" type="range" min="0" max="100" step="1">
+          <label for="spot-feather">Suavidad del contorno <output for="spot-feather"></output></label>
+          <input id="spot-feather" type="range" min="0" max="40" step="1">
+          <label for="spot-pad">Margen de aislamiento <output for="spot-pad"></output></label>
+          <input id="spot-pad" type="range" min="0" max="60" step="1">
+          <label for="spot-in">Transición de entrada <output for="spot-in"></output></label>
+          <input id="spot-in" type="range" min="200" max="350" step="10">
+          <label for="spot-out">Transición de salida <output for="spot-out"></output></label>
+          <input id="spot-out" type="range" min="200" max="350" step="10">
+          <label for="spot-lead">Inicio del aislamiento en Zoom + Spotlight <output for="spot-lead"></output></label>
+          <input id="spot-lead" type="range" min="0" max="80" step="5" title="0 % = junto con el acercamiento; 80 % = casi al final">
+          <label class="direction-toggle"><input id="spot-tight" type="checkbox"> Ajuste a fotografías (sin halo claro)</label>
+          <label class="direction-toggle"><input id="spot-multi" type="checkbox"> Selección múltiple (o Shift + Ctrl + clic)</label>
+          <div class="spot-presets" role="group" aria-label="Presets de Spotlight">
+            <button type="button" data-spot-preset="deep">Deep Focus</button>
+            <button type="button" data-spot-preset="soft">Soft Focus</button>
+            <button type="button" data-spot-preset="cinematic">Cinematic Focus</button>
+            <button type="button" data-spot-clear>Limpiar</button>
+          </div>
+          <label class="direction-toggle"><input id="cursor-enabled" type="checkbox"> Cursor AURA</label>
+          <label class="direction-toggle"><input id="label-enabled" type="checkbox"> Etiquetas semánticas</label>
+          <label class="direction-toggle"><input id="inspect-enabled" type="checkbox"> Inspector al mover el mouse</label>
+          <button id="direction-reset" type="button">Restaurar valores</button>
+        </div>
+      </details>
+      <details id="structural-control" class="direction-controls">
+        <summary>AURA STRUCTURAL V2 · Rayos X</summary>
+        <div id="structural-ui" class="direction-settings"></div>
+      </details>
+      <details id="reveal-control" class="direction-controls">
+        <summary>AURA REVEAL PRO</summary>
+        <div id="reveal-ui" class="reveal-ui"></div>
+      </details>
+      <section id="lab-narrative" class="objection-card" hidden>
+        <h2>Dirección narrativa</h2><p id="lab-current"></p><p id="lab-next"></p>
+      </section>
+      <section class="objection-card">
+        <h2>Objeción del comprador</h2>
+        <p id="objection" class="objection muted">—</p>
+      </section>
+      <section>
+        <h2>Intervenciones</h2>
+        <ol id="interventions" class="interventions"></ol>
+      </section>
+      <section>
+        <label for="hook">Gancho</label>
+        <textarea id="hook" rows="2" disabled></textarea>
+      </section>
+      <section>
+        <label for="script">Guion y palabras clave</label>
+        <textarea id="script" rows="4" disabled></textarea>
+      </section>
+      <section>
+        <label for="notes">Notas</label>
+        <textarea id="notes" rows="3" disabled></textarea>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>

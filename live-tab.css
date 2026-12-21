@@ -1,0 +1,22 @@
+/* AURA LIVE TAB — barra de la transmisión. Todo es "privado": no sale en Modo grabación ni en la ventana limpia. */
+.live-video{position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.live-bar{position:absolute;z-index:40;top:6px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:96%;padding:6px 8px;border:1px solid #3a3a3a;border-radius:10px;background:rgba(20,20,20,.92);color:#f3efe6;font:12px/1.2 system-ui,sans-serif}
+.live-bar[hidden],.live-badge[hidden]{display:none}
+.live-bar button{font:inherit;padding:5px 9px;border:1px solid #555;border-radius:7px;background:#262626;color:inherit;cursor:pointer}
+.live-bar button:hover:not(:disabled){background:#333}
+.live-bar button:disabled{opacity:.45;cursor:default}
+.live-bar button[aria-pressed="true"]{background:#fbecc4;color:#251a09;border-color:#fbecc4}
+.live-badge{display:inline-flex;align-items:center;gap:5px;font-weight:700;letter-spacing:.06em;color:#fff}
+.live-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#e5322d}
+.live-note{flex-basis:100%;text-align:center;color:#d8cfb8;min-height:0}
+.live-note:empty{display:none}
+.live-toast{position:absolute;z-index:41;left:50%;bottom:12px;transform:translateX(-50%);max-width:90%;padding:8px 12px;border-radius:8px;background:rgba(20,20,20,.94);color:#f3efe6;font:12px/1.3 system-ui,sans-serif;text-align:center}
+.live-crop{position:absolute;inset:0;z-index:60;cursor:crosshair;touch-action:none;outline:none;background:rgba(0,0,0,.18)}
+.live-crop-box{position:absolute;border:2px solid #ffcd69;background:rgba(255,205,105,.14);pointer-events:none}
+.studio.capture-only .live-bar,.studio.recording .live-bar,.studio[data-clean] .live-bar,
+.studio.capture-only .live-toast,.studio.recording .live-toast,.studio[data-clean] .live-toast{display:none!important}
+.live-status{font:12px/1.3 system-ui,sans-serif;color:#d8cfb8;max-width:520px}
+.live-status[data-error="1"]{color:#ffcd69}
+.live-status[hidden]{display:none}
+.live-open{margin-left:8px;font:inherit;padding:4px 9px;border:1px solid #fbecc4;border-radius:7px;background:#fbecc4;color:#251a09;cursor:pointer}
+.studio.capture-only .live-status,.studio.recording .live-status,.studio[data-clean] .live-status{display:none!important}

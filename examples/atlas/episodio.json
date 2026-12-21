@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "id": "atlas-travesia",
+  "store": "ATLAS Equipo de Montaña",
+  "product": "Mochila Travesía 22",
+  "hook": "¿Cómo sabés si una mochila de 22 litros te alcanza para todo el día?",
+  "script": "Empezá por lo que entra. Mostrá la mochila variante Arena, aclarales la protección real y acercá los cambios a la compra.",
+  "notes": "Mantener el contexto al recorrer Material y Cambios. Toda la tienda y sus condiciones son ficticias.",
+  "objections": [
+    {"id": "fit", "text": "¿Me entra una notebook de 14 pulgadas?", "kind": "hypothesis", "target": "#subtitle"},
+    {"id": "color", "text": "¿Cómo se ve el color Arena?", "kind": "hypothesis", "target": "#pack"},
+    {"id": "rain", "text": "¿Puedo usarla bajo lluvia intensa?", "kind": "hypothesis", "target": "#weather"},
+    {"id": "return", "text": "¿Cuánto tiempo tengo para cambiarla si no me convence?", "kind": "hypothesis", "target": "#returns"}
+  ],
+  "evidence": [
+    {"id": "original", "label": "Ficha ficticia de partida", "reference": "Detalles, Material y Cambios de ficha.html."}
+  ],
+  "interventions": [
+    {"id": "capacity", "title": "Decir qué entra", "why": "La capacidad en litros resulta más tangible cuando se acompaña de un objeto conocido.", "objectionId": "fit", "evidenceIds": ["original"], "operations": [
+      {"type": "text", "selector": "#subtitle", "value": "22 litros y compartimento para notebook de hasta 14 pulgadas."},
+      {"type": "insert", "selector": "#carry", "position": "append", "value": "<p id='fit'>Pensada para un día de trabajo o una salida corta.</p>"}
+    ]},
+    {"id": "variant", "title": "Mostrar la variante Arena", "why": "La foto permite ver el tono cuando se presenta la opción de color.", "objectionId": "color", "operations": [
+      {"type": "image", "selector": "#pack", "value": "recursos/arena.webp", "alt": "Ilustración de la mochila Travesía en color Arena"},
+      {"type": "style", "selector": "#colors button:last-child", "property": "border-color", "value": "#35422e"},
+      {"type": "style", "selector": "#colors button:last-child", "property": "background-color", "value": "#e1d9c2"}
+    ]},
+    {"id": "material", "title": "Aclarar la protección contra lluvia", "why": "Expone el límite de los cierres junto al material repelente.", "objectionId": "rain", "evidenceIds": ["original"], "operations": [
+      {"type": "replace", "selector": "#weather", "value": "<section id='weather' class='card'><h2>Protección frente a llovizna</h2><p>El exterior repele el agua. Los cierres sin sellar pueden dejarla pasar con lluvia intensa.</p></section>"}
+    ]},
+    {"id": "policy", "title": "Acercar los cambios al carrito", "why": "La condición de cambio queda visible cuando el comprador está decidiendo.", "objectionId": "return", "evidenceIds": ["original"], "operations": [
+      {"type": "move", "selector": "#returns", "destination": "#purchase", "position": "after"},
+      {"type": "style", "selector": "#returns", "property": "background-color", "value": "#e9e4d6"}
+    ]},
+    {"id": "cleanup", "title": "Quitar la recomendación de botellas", "why": "Reduce la competencia de otros productos mientras se está presentando la mochila.", "operations": [
+      {"type": "remove", "selector": "#cross-sell"}
+    ]},
+    {"id": "action", "title": "Hacer visible el nombre en el botón", "why": "El texto del botón indica qué producto se agrega al carrito.", "operations": [
+      {"type": "text", "selector": "#purchase", "value": "Agregar Travesía 22 al carrito"}
+    ]}
+  ],
+  "thermal": [
+    {
+      "state": "original",
+      "zones": [
+        {"id": "pack", "target": "#pack", "x": 0.54, "y": 0.49, "intensity": 0.69, "width": 1.02, "height": 0.92},
+        {"id": "title", "target": "#title", "x": 0.42, "y": 0.5, "intensity": 0.72, "width": 1.35, "height": 1.6},
+        {"id": "buy", "target": "#purchase", "x": 0.48, "y": 0.51, "intensity": 0.63, "width": 1.16, "height": 1.63}
+      ]
+    },
+    {
+      "state": "capacity",
+      "zones": [
+        {"id": "pack", "target": "#pack", "x": 0.54, "y": 0.49, "intensity": 0.69, "width": 1.02, "height": 0.92},
+        {"id": "title", "target": "#title", "x": 0.5, "y": 0.5, "intensity": 0.55, "width": 1.35, "height": 1.6},
+        {"id": "capacity", "target": "#subtitle", "x": 0.46, "y": 0.58, "intensity": 0.73, "width": 1.2, "height": 1.52}
+      ]
+    },
+    {
+      "state": "policy",
+      "zones": [
+        {"id": "pack", "target": "#pack", "x": 0.54, "y": 0.49, "intensity": 0.68, "width": 1.02, "height": 0.92},
+        {"id": "buy", "target": "#purchase", "x": 0.5, "y": 0.5, "intensity": 0.62, "width": 1.35, "height": 1.6},
+        {"id": "returns", "target": "#returns", "x": 0.5, "y": 0.52, "intensity": 0.75, "width": 1.16, "height": 1.33}
+      ]
+    },
+    {
+      "state": "action",
+      "zones": [
+        {"id": "pack", "target": "#pack", "x": 0.54, "y": 0.49, "intensity": 0.68, "width": 1.02, "height": 0.92},
+        {"id": "buy", "target": "#purchase", "x": 0.5, "y": 0.5, "intensity": 0.76, "width": 1.35, "height": 1.6},
+        {"id": "returns", "target": "#returns", "x": 0.5, "y": 0.5, "intensity": 0.65, "width": 1.35, "height": 1.6}
+      ]
+    }
+  ]
+}

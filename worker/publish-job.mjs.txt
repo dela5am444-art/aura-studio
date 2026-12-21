@@ -1,0 +1,109 @@
+// AURA · trabajo de publicación de auditoría (se ejecuta en la sesión efímera de la nube).
+// Uso: node publish-job.mjs <payload.json> <viewer.html> <carpeta-salida> <versión> <idPublicación>
+//      node publish-job.mjs --revoke <viewer.html> <carpeta-salida> 0 <idPublicación>
+// payload.json: { html, width, title, audit, ficha? }  (html = documento estático y aislado de la ficha, tal como la ve el Studio)
+// Renderiza la ficha con Chromium SIN red ni scripts, la corta en tiles WebP (nítidos al hacer zoom) y arma el visor independiente.
+// Escribe <salida>/{index.html,audit.json,tiles/*.webp,result.json}. Nunca imprime secretos.
+import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
+import { join, dirname, resolve } from "node:path";
+import { createRequire } from "node:module";
+import { loadPlaywright } from "./lib/capture.mjs";
+
+const argv = process.argv.slice(2), revoking = argv[0] === "--revoke";
+const [payloadPath, viewerPath, out, versionArg = "1", pubId = "pub"] = revoking ? [null, ...argv.slice(1)] : argv;
+const version = Math.max(1, Math.round(+versionArg || 1));
+const TILE_CSS = 1200;                 // alto de cada tile en px CSS (2400 px reales a DPR 2: lejos del límite de 16383 de WebP)
+const MAX_CSS_HEIGHT = 40000;
+const fail = async (code, message) => { await mkdir(out, { recursive: true }); await writeFile(join(out, "result.json"), JSON.stringify({ ok: false, code, message })); console.log(JSON.stringify({ ok: false, code, message })); process.exit(0); };
+const esc = v => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const clampText = (v, n) => String(v ?? "").slice(0, n);
+
+if (revoking) {          // retira una auditoría: el enlace sigue existiendo pero ya no muestra nada
+  await mkdir(out, { recursive: true });
+  const gone = JSON.stringify({ format: "AURA_AUDIT_PUBLISHED", v: 1, revoked: true, id: clampText(pubId, 60), revokedAt: new Date().toISOString() });
+  const viewer = (await readFile(viewerPath, "utf8")).replace("__AURA_TITLE__", "(retirada)").replace("__AURA_DATA__", () => gone);
+  await writeFile(join(out, "index.html"), viewer); await writeFile(join(out, "audit.json"), gone);
+  const summary = { ok: true, revoked: true, files: ["index.html", "audit.json"] };
+  await writeFile(join(out, "result.json"), JSON.stringify(summary)); console.log(JSON.stringify(summary)); process.exit(0);
+}
+let payload;
+try { payload = JSON.parse(await readFile(payloadPath, "utf8")); } catch { await fail("payload", "El paquete de la auditoría no se pudo leer."); }
+if (typeof payload.html !== "string" || payload.html.length < 50) await fail("payload", "La ficha no llegó completa.");
+const width = Math.min(1024, Math.max(320, Math.round(+payload.width || 390)));
+const title = clampText(payload.title, 120) || "Auditoría";
+await mkdir(join(out, "tiles"), { recursive: true });
+
+let browser;
+try {
+  const pw = await loadPlaywright();
+  for (const opts of [{}, { channel: "msedge" }, { channel: "chrome" }, ...(process.env.AURA_CHROMIUM ? [{ executablePath: process.env.AURA_CHROMIUM }] : [])]) { try { browser = await pw.chromium.launch(opts); break; } catch { /* siguiente */ } }
+  if (!browser) await fail("no-browser", "No hay navegador disponible para renderizar la auditoría.");
+  const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 2, serviceWorkers: "block" });
+  // La ficha del Studio ya es estática (sin scripts, recursos incrustados): se renderiza sin red, igual que dentro del Studio.
+  await context.route("**/*", route => { const u = route.request().url(); return u.startsWith("data:") || u.startsWith("about:") ? route.continue() : route.abort(); });
+  const page = await context.newPage();
+  await page.setContent(payload.html, { waitUntil: "load", timeout: 60000 });
+  await page.evaluate(async () => { await document.fonts?.ready; await Promise.all([...document.images].map(i => i.decode?.().catch(() => {}))); });
+  await page.waitForTimeout(400);
+  const height = Math.ceil(await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0)));
+  if (height > MAX_CSS_HEIGHT) await fail("too-long", `La ficha mide ${height} px de alto y supera el máximo de ${MAX_CSS_HEIGHT} px.`);
+  if (height < 100) await fail("empty", "La ficha se renderizó vacía.");
+
+  // Conversión PNG → WebP con el propio Chromium (sin dependencias nativas).
+  const conv = await context.newPage();
+  await conv.goto("about:blank");
+  const tiles = [], files = [];
+  let bytes = 0;
+  // Plan de intervención: los cortes entre tramos esquivan las marcas (ninguna marca queda partida entre dos imágenes).
+  const AuraPlan = payload.plan ? createRequire(import.meta.url)("./lib/plan-model.cjs") : null;
+  const planNorm = AuraPlan ? AuraPlan.normalize(payload.plan) : null;
+  const cutList = planNorm ? AuraPlan.cuts(planNorm.marcas, width, height) : null;
+  const spans = cutList ? cutList.slice(0, -1).map((y, k) => [y, cutList[k + 1] - y]) : Array.from({ length: Math.ceil(height / TILE_CSS) }, (_, k) => [k * TILE_CSS, Math.min(TILE_CSS, height - k * TILE_CSS)]);
+  for (let k = 0, i = 1; k < spans.length; k++, i++) {
+    const [y, h] = spans[k];
+    const png = await page.screenshot({ type: "png", clip: { x: 0, y, width, height: h }, fullPage: true, animations: "disabled", caret: "hide", scale: "device" });
+    const b64 = await conv.evaluate(async data => {
+      const img = new Image(); img.src = "data:image/png;base64," + data; await img.decode();
+      const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext("2d").drawImage(img, 0, 0);
+      const url = c.toDataURL("image/webp", 0.88); return url.slice(url.indexOf(",") + 1);
+    }, png.toString("base64"));
+    const name = `tiles/v${version}-${String(i).padStart(3, "0")}.webp`;
+    const buf = Buffer.from(b64, "base64");
+    if (buf.length < 200) await fail("encode", "No se pudo codificar una imagen de la ficha.");
+    await writeFile(join(out, name), buf); bytes += buf.length;
+    tiles.push({ src: name, y, h }); files.push(name);
+  }
+  await browser.close(); browser = null;
+
+  const audit = planNorm ? AuraPlan.toTramos(planNorm, tiles, width) : payload.audit ?? { v: 1, items: [], categories: [], settings: {} };
+  const data = {
+    format: "AURA_AUDIT_PUBLISHED", v: 1, id: clampText(pubId, 60), version, title, publishedAt: new Date().toISOString(),
+    page: { width, height, scale: 2, tileWidth: width * 2, tiles }, audit
+  };
+  const json = JSON.stringify(data);
+  await writeFile(join(out, "audit.json"), JSON.stringify(data, null, 2)); files.push("audit.json");
+  let viewer = await readFile(planNorm ? join(dirname(viewerPath), "viewer-plan.html") : viewerPath, "utf8");
+  if (!viewer.includes("__AURA_DATA__")) await fail("viewer", "La plantilla del visor está incompleta.");
+  viewer = viewer.replace("__AURA_TITLE__", () => esc(title)).replace("__AURA_DATA__", () => json.replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029"));
+  await writeFile(join(out, "index.html"), viewer); files.push("index.html");
+  for (const f of files) { const s = await stat(join(out, f)); if (s.size > 14.5 * 2 ** 20) await fail("too-big", "Un archivo de la auditoría supera el límite de 15 MB."); }
+  // Verificación previa a publicar: el entregable se abre en Chromium y TODAS las imágenes deben cargar (naturalWidth > 0).
+  if (planNorm) {
+    const pw2 = await loadPlaywright(); let b2;
+    for (const opts of [{}, ...(process.env.AURA_CHROMIUM ? [{ executablePath: process.env.AURA_CHROMIUM }] : [])]) { try { b2 = await pw2.chromium.launch(opts); break; } catch { /* siguiente */ } }
+    if (b2) {
+      const pg = await (await b2.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+      await pg.goto("file://" + resolve(out, "index.html"), { waitUntil: "load" });
+      const bad = await pg.evaluate(async () => { const imgs = [...document.images]; imgs.forEach(i => { i.loading = "eager"; }); await Promise.all(imgs.map(i => i.decode().catch(() => {}))); return imgs.filter(i => !i.naturalWidth).map(i => i.getAttribute("src")); });
+      await b2.close();
+      if (bad.length) await fail("imagenes", `${bad.length} imagen(es) del entregable no cargan: ${bad.slice(0, 3).join(", ")}`);
+    }
+  }
+  const summary = { ok: true, version, tiles: tiles.length, bytes: bytes + json.length, pageHeight: height, width, files };
+  await writeFile(join(out, "result.json"), JSON.stringify(summary));
+  console.log(JSON.stringify(summary));
+} catch (error) {
+  if (browser) await browser.close().catch(() => {});
+  await fail("error", String(error?.message ?? error).split("\n")[0].slice(0, 300));
+}

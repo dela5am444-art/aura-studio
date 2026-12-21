@@ -1,0 +1,47 @@
+/* AURA AUDIT · capa de anotaciones y panel */
+.audit-layer { position: absolute; inset: 0; z-index: 13; width: 100%; height: 100%; pointer-events: none; overflow: hidden; touch-action: none; user-select: none; }
+.audit-layer.armed { pointer-events: auto; cursor: crosshair; }
+.audit-layer.armed[data-tool="select"] { cursor: default; }
+.audit-layer [data-id] { pointer-events: none; }
+.audit-layer.armed[data-tool="select"] [data-hit] { cursor: move; }
+.audit-layer foreignObject { pointer-events: none; }
+.audit-layer.armed[data-tool="select"] [data-card] { pointer-events: all; cursor: move; }
+.audit-layer g[data-selected] { filter: drop-shadow(0 0 3px #fff9); }
+.recording .audit-layer[data-hide-record="1"], .capture-only .audit-layer[data-hide-record="1"],
+.studio[data-clean] .audit-layer[data-hide-record="1"] { display: none !important; }
+
+#audit-control .au-body { display: grid; gap: 10px; padding: 4px 2px 8px; font-size: 12.5px; }
+#audit-control .au-row { display: flex; gap: 6px; flex-wrap: wrap; }
+#audit-control .au-row > button { flex: 1 1 auto; }
+#audit-control kbd { font: 600 10px/1 ui-monospace, monospace; padding: 2px 5px; border-radius: 4px; background: #ffffff1a; margin-left: 4px; }
+#audit-control .au-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+#audit-control .au-tools button { padding: 7px 4px; font-size: 11.5px; }
+#audit-control .au-tools button[aria-pressed="true"], #audit-control [data-au="arm"][aria-pressed="true"], #audit-control [data-au="hide"][aria-pressed="true"] { background: #f5f1e8; color: #111; }
+#audit-control .au-cats, #audit-control .au-catvis { display: flex; gap: 5px; flex-wrap: wrap; }
+#audit-control .au-chip { --c: #ef4444; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; border: 1.5px solid var(--c); background: transparent; color: inherit; cursor: pointer; }
+#audit-control .au-chip[aria-pressed="true"] { background: var(--c); color: #111; font-weight: 700; }
+#audit-control .au-catrow { display: grid; grid-template-columns: 34px 1fr 26px; gap: 6px; margin: 4px 0; }
+#audit-control .au-catrow input[type="color"] { width: 34px; height: 28px; padding: 0; border: 0; background: none; }
+#audit-control .au-inspector { display: grid; gap: 7px; padding: 10px; border-radius: 10px; background: #ffffff0d; border: 1px solid #ffffff1f; }
+#audit-control .au-inspector[hidden] { display: none; }
+#audit-control .au-inspector label { display: grid; gap: 3px; font-size: 11.5px; color: #cfc9bd; }
+#audit-control .au-inspector textarea, #audit-control .au-inspector input[type="text"], #audit-control .au-inspector select { width: 100%; box-sizing: border-box; }
+#audit-control .au-ihead { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+#audit-control .au-ihead span { font-size: 11px; color: #a39d90; }
+#audit-control .au-two { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: end; }
+#audit-control .au-listhead { display: flex; justify-content: space-between; align-items: baseline; }
+#audit-control .au-count { font-size: 11px; color: #a39d90; }
+#audit-control .au-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 220px; overflow: auto; }
+#audit-control .au-list li { --c: #ef4444; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; border-left: 4px solid var(--c); background: #ffffff0a; cursor: pointer; }
+#audit-control .au-list li[aria-current="true"] { background: #ffffff1c; outline: 1px solid var(--c); }
+#audit-control .au-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#audit-control .au-list li button { flex: none; width: 24px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
+#audit-control .au-status[data-warn="1"] { color: #fca5a5; }
+
+#audit-control .au-pub { display: grid; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid #e4c88855; background: #e4c8880d; }
+#audit-control .au-pub label { display: grid; gap: 3px; font-size: 11.5px; color: #cfc9bd; }
+#audit-control .au-pub input[type="text"] { width: 100%; box-sizing: border-box; }
+#audit-control .au-note { margin: 0; font-size: 11.5px; line-height: 1.45; color: #b7b1a4; }
+#audit-control .au-pub progress { width: 100%; height: 6px; }
+#audit-control .au-link { display: grid; gap: 6px; }
+#audit-control .au-link a { color: #e4c888; word-break: break-all; font-size: 12px; }

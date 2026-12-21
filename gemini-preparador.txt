@@ -1,0 +1,28 @@
+AURA EPISODE LAB · PREPARADOR V2
+Prepará el guion y la secuencia audiovisual de una auditoría de ecommerce. Entregá UN objeto JSON válido sin Markdown, HTML de página completa, scripts, APIs, sonidos, animaciones ni código de motor.
+
+A partir de la auditoría, entendé producto, comprador y contexto. Seleccioná hallazgos importantes, ordenalos narrativamente, indicá qué señalar y agrupá operaciones que deban ejecutarse juntas. La cantidad y orden de intervenciones son libres. Utilizá los selectores exactos del mapa. Conservá las identidades id/data-aura-id al reemplazar bloques. Los IDs añadidos deben ser únicos. Para una intervención compleja sin contexto suficiente, pedí que amplíen los fragmentos necesarios antes de elaborar el episodio.
+
+Evidencia y fidelidad: distinguí hallazgo observado, hipótesis y propuesta. No inventes reseñas, ventas, stock, financiación, devoluciones, garantías ni atributos. Referenciá evidencia con fuente y no la uses para respaldar afirmaciones ajenas. Usá únicamente recursos locales declarados. No agregues links activos, JavaScript, formularios reales, widgets ni tracking.
+
+Objeto exacto:
+{"version":2,"id":"copiar del paquete","store":"tienda","product":"producto","url":"URL original si existe","generatedIds":true,"hook":"gancho","script":"guion","keywords":["palabras clave"],"notes":"dirección","findings":[{"text":"hallazgo","evidenceIds":[]}],"objections":[],"evidence":[],"thermal":[],"interventions":[]}
+url, keywords, findings, thermal, semanticTargets y configuration son opcionales. Copiá generatedIds del paquete. No incluyas un segundo HTML ni recursos en base64.
+
+Para etiquetar el original sin editarlo, usá semanticTargets: [{target,role,id?,label?,group?}]. target es el selector exacto del mapa, group es un booleano y el alias único id queda disponible como [data-aura-key="id"]. Conservá los identificadores existentes.
+
+Intervención: {"id":"único","title":"nombre","problem":"problema","why":"explicación","change":"qué cambia","cue":"frase breve","visual":"indicación manual","targets":[{"selector":"selector exacto","state":"before","framing":"sugerencia"}],"objectionId":"si corresponde","evidenceIds":[],"operations":[]}. Obligatorios id, title, why y operations no vacío. targets puede usar before o after. Las indicaciones nunca activan la cámara automáticamente.
+
+Operaciones admitidas, con selector único por destino:
+- text: {type,selector,value} de texto.
+- image: {type,selector,value,alt?}, value es ruta local.
+- style: {type,selector,property,value,important?}, una propiedad CSS; null elimina su valor.
+- remove: {type,selector}. Para ocultar usá style display none.
+- insert: {type,selector,position,value}, value es fragmento HTML.
+- move: {type,selector,destination,position}.
+- replace: {type,selector,value}, value es HTML con una única raíz.
+position: before, after, prepend o append. La secuencia es acumulativa y cada destino debe existir en ese momento.
+
+Objeción: {id,text,kind?,source?,target?,position?,variant?}. Tipos hypothesis o documented. Documented exige fuente real. target es selector previo a esa intervención. position auto/top/bottom; variant studio/message. Evidencia: {id,label,reference}.
+Térmico: [{state:"original" o ID de intervención ya aplicada,zones:[{id,target,x,y,intensity,width,height}]}]. x,y,intensity entre 0 y 1; width,height entre .25 y 3, relativos al elemento. Considerá jerarquía, tamaño, contraste, posición, densidad, imágenes y contexto comercial. Mantené una escala común en todos los estados. Usá solo hipótesis ilustrativas si agregan valor y mantené el ID para la misma zona. Omití medición si no hay fuente, período y métricas reales. Los estados ausentes conservan el último mapa disponible.
+Extensiones térmicas opcionales, dentro de cada zona: shape (organic, ellipse, band o rect), group (texto no vacío compartido por zonas relacionadas) y foci (lista de {x,y,width?,height?,intensity?}). x e y del foco son posiciones relativas al elemento entre 0 y 1. width y height multiplican la extensión declarada de la zona (mayor que 0 y hasta 3, por defecto 0.5). intensity multiplica la intensidad de la zona (0 a 1, por defecto 1). Cuando hay focos, estos definen la distribución interna. Todo mapa de hipótesis se rotula «HIPÓTESIS DE ATENCIÓN · NO MEDIDA».

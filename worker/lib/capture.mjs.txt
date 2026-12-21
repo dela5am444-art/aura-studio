@@ -1,0 +1,520 @@
+// AURA LIVE URL IMPORT · motor de captura con Playwright/Chromium.
+// Produce un paquete AURA_EPISODE: ficha HTML estática + episodio.json (contrato existente), recursos locales,
+// capturas de alta resolución por frame con geometría, y una medición de fidelidad entre ambas.
+import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { lookup } from "node:dns/promises";
+import net from "node:net";
+import { analyzePage, hideOverlays, warmUp, settleTickers, serializePage } from "./page-analysis.mjs";
+
+export class CaptureError extends Error {
+  constructor(code, message) { super(message); this.code = code; }
+}
+
+const devices = {
+  mobile: { viewport: { width: 390, height: 844 }, dpr: 2, isMobile: true, hasTouch: true,
+    userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36" },
+  desktop: { viewport: { width: 1440, height: 900 }, dpr: 1, isMobile: false, hasTouch: false }
+};
+const maxPixel = 16000;
+const assetTypes = /^(?:image\/(?:png|jpe?g|webp|avif|gif|svg\+xml)|font\/(?:woff2?|ttf|otf)|application\/(?:font-woff2?|x-font-(?:woff|ttf|otf)|vnd\.ms-fontobject)|text\/css)/i;
+const extensions = { "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp", "image/avif": "avif", "image/gif": "gif",
+  "image/svg+xml": "svg", "font/woff2": "woff2", "font/woff": "woff", "font/ttf": "ttf", "font/otf": "otf",
+  "application/font-woff2": "woff2", "application/font-woff": "woff", "application/x-font-woff": "woff", "application/x-font-ttf": "ttf", "application/x-font-otf": "otf" };
+
+export async function loadPlaywright() {
+  for (const name of ["playwright-core", "playwright"]) {
+    try { return await import(name); } catch { /* se prueba el siguiente */ }
+  }
+  try {
+    const root = execFileSync("npm", ["root", "-g"], { encoding: "utf8", shell: process.platform === "win32" }).trim();
+    for (const name of ["playwright-core", "playwright"]) { try { return createRequire(root + "/")(name); } catch { /* siguiente */ } }
+  } catch { /* sin npm */ }
+  throw new CaptureError("no-playwright", "Faltan las dependencias de captura. Ejecutá «npm install» en la carpeta tools/ (el acceso directo lo hace solo).");
+}
+
+const slug = value => value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "ficha";
+const privateName = /^(?:localhost|.*\.(?:local|internal|localhost|lan|home|corp|svc|cluster\.local))$/i;
+const privateHost = /^(?:localhost|.*\.local|127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|0\.0\.0\.0|\[?::1\]?$|\[?f[cd][0-9a-f]{2}:)/i;
+
+export function checkURL(raw, { allowPrivate = false } = {}) {
+  let url;
+  try { url = new URL(raw); } catch { throw new CaptureError("bad-url", "La URL no es válida. Pegá la dirección completa, por ejemplo https://tienda.com/producto."); }
+  if (!/^https?:$/.test(url.protocol)) throw new CaptureError("bad-url", "Solo se admiten direcciones http o https.");
+  if (!allowPrivate && privateHost.test(url.hostname)) throw new CaptureError("private", "Por seguridad no se capturan direcciones locales o de red privada.");
+  return url;
+}
+
+
+/* SSRF: se resuelve el DNS y se rechaza cualquier dirección no pública (loopback, privadas, link-local/metadata, CGNAT, ULA...). */
+export function privateIP(ip) {
+  if (net.isIPv6(ip)) {
+    const v = ip.toLowerCase();
+    const mapped = v.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/); if (mapped) return privateIP(mapped[1]);
+    return v === "::" || v === "::1" || /^f[cd]/.test(v) || /^fe[89ab]/.test(v) || /^ff/.test(v) || /^64:ff9b/.test(v) || /^2001:db8/.test(v);
+  }
+  const [a, b] = ip.split(".").map(Number);
+  return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) || (a === 192 && (b === 168 || (b === 0 && ip.startsWith("192.0.0.")))) || (a === 198 && (b === 18 || b === 19));
+}
+export async function assertPublicHost(host, cache = new Map()) {
+  const name = host.replace(/^\[|\]$/g, "");
+  if (cache.has(name)) { if (cache.get(name)) throw new CaptureError("private", "Por seguridad no se capturan direcciones locales o de red privada."); return; }
+  let bad = true;
+  try {
+    // En la nube todo el tráfico sale por un proxy que resuelve los nombres (no hay DNS local): se valida el nombre y la política de red del proxy.
+    if (!net.isIP(name) && process.env.CLAUDE_CODE_PROXY_RESOLVES_HOSTS === "true") { cache.set(name, privateName.test(name)); if (cache.get(name)) throw new Error("private"); return; }
+    const list = net.isIP(name) ? [{ address: name }] : await lookup(name, { all: true });
+    bad = !list.length || list.some(item => privateIP(item.address));
+  } catch { bad = true; }
+  cache.set(name, bad);
+  if (bad) throw new CaptureError("private", "Por seguridad no se capturan direcciones locales, de red privada o que no resuelven.");
+}
+
+function pngSize(buffer) { return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) }; }
+const hash = value => createHash("sha1").update(value).digest("hex").slice(0, 12);
+
+function mapCSS(text, base, assets, toLocal, depth = 0) {
+  return text.replace(/@import\s+(?:url\(\s*)?["']?([^"')\s;]+)["']?\s*\)?[^;]*;/gi, (all, ref) => {
+    let href; try { href = new URL(ref, base).href; } catch { return ""; }
+    const body = assets.css.get(href);
+    return body && depth < 3 ? mapCSS(body, href, assets, toLocal, depth + 1) : "";
+  }).replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi, (all, a, b, c) => {
+    const value = (a ?? b ?? c ?? "").trim();
+    if (!value || value.startsWith("#")) return all;
+    if (/^data:/i.test(value)) return `url("${value}")`;
+    let href; try { href = new URL(value, base).href; } catch { return 'url("data:,")'; }
+    return `url("${toLocal.get(href) ?? "data:,"}")`;
+  });
+}
+
+/**
+ * @param {string} rawUrl
+ * @param {{device?:'mobile'|'desktop', width?:number, height?:number, dpr?:number, capture?:'full'|'sections'|'both',
+ *          hideOverlays?:boolean, maxSections?:number, allowPrivate?:boolean, timeout?:number}} options
+ * @param {(event:{step:string, message:string, progress:number})=>void} progress
+ * @returns {Promise<{files:Map<string,Buffer|string>, manifest:object, summary:object}>}
+ */
+const trackerHosts = /^https?:\/\/(?:[^/]*\.)?(?:google-analytics\.com|googletagmanager\.com|googletagservices\.com|googlesyndication\.com|doubleclick\.net|adservice\.google\.[a-z.]+|facebook\.net|connect\.facebook\.com|hotjar\.(?:com|io)|clarity\.ms|segment\.(?:io|com)|mixpanel\.com|fullstory\.com|heapanalytics\.com|tiktok\.com\/i18n|analytics\.tiktok\.com|snap(?:chat)?\.com\/tr|ads-twitter\.com|criteo\.(?:com|net)|taboola\.com|outbrain\.com|hs-analytics\.net|newrelic\.com|nr-data\.net|sentry\.io|bat\.bing\.com|klaviyo\.com\/onsite|optimizely\.com|crazyegg\.com|mouseflow\.com|quantserve\.com|scorecardresearch\.com|amplitude\.com)(?:[:/]|$)/i;
+
+export async function captureURL(rawUrl, options = {}, progress = () => {}) {
+  const url = checkURL(rawUrl, options);
+  const hostCache = new Map();
+  if (!options.allowPrivate) await assertPublicHost(url.hostname, hostCache);
+  const device = devices[options.device === "desktop" ? "desktop" : "mobile"];
+  const viewport = { width: Math.round(options.width ?? device.viewport.width), height: Math.round(options.height ?? device.viewport.height) };
+  if (!(viewport.width >= 280 && viewport.width <= 3000 && viewport.height >= 400 && viewport.height <= 3000)) {
+    throw new CaptureError("bad-viewport", "El viewport debe medir entre 280 × 400 y 3000 × 3000 px.");
+  }
+  const dpr = Math.min(3, Math.max(1, options.dpr ?? device.dpr));
+  const mode = ["full", "sections", "both"].includes(options.capture) ? options.capture : "full";
+  const timeout = options.timeout ?? 60000;
+  const say = (step, message, value) => progress({ step, message, progress: value });
+
+  say("launch", "Abriendo Chromium…", 0.04);
+  const pw = await loadPlaywright();
+  let browser;
+  // Chromium de Playwright si existe; si no, el Edge o Chrome ya instalados (Chromium igualmente, sin descargas).
+  let failure;
+  for (const channel of [undefined, "msedge", "chrome"]) {
+    try { browser = await pw.chromium.launch(channel ? { channel } : {}); break; } catch (error) { failure ??= error; }
+  }
+  if (!browser) throw new CaptureError("no-browser", "No se encontró Chromium, Edge ni Chrome para capturar. Instalá Microsoft Edge o Google Chrome. " + String(failure?.message).split("\n")[0]);
+  const abort = () => browser.close().catch(() => {});
+  if (options.signal?.aborted) { await abort(); throw new CaptureError("cancelled", "Importación cancelada."); }
+  options.signal?.addEventListener("abort", abort, { once: true });
+  const scratch = await mkdtemp(join(tmpdir(), "aura-capture-"));
+  try {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: dpr, isMobile: device.isMobile, hasTouch: device.hasTouch,
+      userAgent: device.userAgent, locale: options.locale ?? "es-ES", reducedMotion: "reduce" });
+    if (!options.allowPrivate) {
+      // Cada solicitud (incluidas redirecciones y subrecursos) debe resolver a una IP pública.
+      await context.route("**/*", async route => {
+        const target = route.request().url();
+        if (!/^https?:/i.test(target)) return route.continue();
+        try { await assertPublicHost(new URL(target).hostname, hostCache); await route.continue(); } catch { await route.abort("blockedbyclient").catch(() => {}); }
+      });
+    }
+    // Velocidad (se registra al final: Playwright evalúa primero la última ruta): analítica, publicidad y píxeles de seguimiento no forman parte de la ficha; no se descargan (no cambian lo que se ve).
+    if (options.skipTrackers !== false) {
+      await context.route(trackerHosts, route => route.abort("blockedbyclient").catch(() => {}));
+    }
+    const page = await context.newPage();
+
+    // Recursos: se guardan los cuerpos de imágenes, fuentes y hojas CSS tal como los recibió el navegador.
+    const assets = { files: new Map(), css: new Map(), types: new Map() };
+    const pending = new Set();
+    page.on("response", response => {
+      const job = (async () => {
+        try {
+          const type = (response.headers()["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+          const request = response.request();
+          if (response.status() !== 200 || request.method() !== "GET") return;
+          const resource = request.resourceType();
+          if (!assetTypes.test(type) && !(["image", "font"].includes(resource) && extensions[type])) return;
+          const body = await response.body();
+          if (body.length > 12 * 2 ** 20 || body.length === 0) return;
+          if (type === "text/css") assets.css.set(response.url(), body.toString("utf8"));
+          else { assets.files.set(response.url(), body); assets.types.set(response.url(), type); }
+        } catch { /* respuesta cancelada o redirigida */ }
+      })();
+      pending.add(job);
+      job.finally(() => pending.delete(job));
+    });
+
+    say("navigate", "Cargando la página real…", 0.1);
+    let response;
+    try { response = await page.goto(url.href, { waitUntil: "domcontentloaded", timeout }); }
+    catch (error) {
+      throw new CaptureError("unreachable", `No se pudo abrir la página (${error.message.split("\n")[0].replace(/^page\.goto: /, "")}). Revisá la dirección y tu conexión.`);
+    }
+    const status = response?.status() ?? 0;
+    if (status >= 400) {
+      throw new CaptureError(status === 401 || status === 403 || status === 429 ? "blocked" : "http",
+        status === 401 || status === 403 || status === 429
+          ? `El sitio rechazó la captura automatizada (HTTP ${status}). AURA no elude restricciones de acceso: abrí la ficha en tu navegador, exportala como imagen o desde Figma e importala con «Importar imágenes» o «Importar Figma».`
+          : `El sitio respondió con un error HTTP ${status}.`);
+    }
+    await page.waitForLoadState("load", { timeout: options.loadWait ?? 9000 }).catch(() => {});
+    await page.waitForLoadState("networkidle", { timeout: options.idleWait ?? 1500 }).catch(() => {});
+    const gate = await page.evaluate(() => `${document.title} ${document.body?.innerText?.slice(0, 400) ?? ""}`).catch(() => "");
+    if (/just a moment|attention required|access denied|verify you are (?:a )?human|captcha|are you a robot|acceso denegado/i.test(gate) && gate.length < 700) {
+      throw new CaptureError("blocked", "El sitio muestra una verificación anti-robots en lugar de la ficha. AURA no la elude: importá una exportación manual (imágenes o Figma).");
+    }
+
+    // Idioma: algunas tiendas (Shopify Markets, etc.) eligen el idioma por la IP del servidor de captura y redirigen a /en-us/.
+    // Si la página declara su propia versión en el idioma pedido (<link rel="alternate" hreflang>), se abre ESA versión original.
+    // No se traduce nada: es el contenido que publica la propia tienda.
+    const wantLang = String(options.locale ?? "es-ES").split("-")[0].toLowerCase();
+    const langInfo = await page.evaluate(() => ({ lang: (document.documentElement.lang || "").toLowerCase(), href: location.href,
+      alts: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map(l => ({ hl: l.hreflang.toLowerCase(), href: l.href })) })).catch(() => null);
+    let localeFix = null;
+    if (langInfo && langInfo.lang && langInfo.lang.split("-")[0] !== wantLang) {
+      const here = new URL(langInfo.href), landedRegion = (langInfo.alts.find(a => a.href.split("?")[0] === here.href.split("?")[0])?.hl.split("-")[1]) ?? "";
+      const options_ = langInfo.alts.filter(a => a.hl.split("-")[0] === wantLang && a.hl !== "x-default" && a.href);
+      const pick = options_.find(a => landedRegion && a.hl.endsWith("-" + landedRegion)) ?? options_[0];
+      if (pick) {
+        const target = new URL(pick.href); target.search = here.search;
+        if (target.hostname === here.hostname && target.href !== here.href) {
+          say("navigate", `La tienda sirvió «${langInfo.lang}» por la ubicación del servidor; se abre su versión original en «${wantLang}»…`, 0.2);
+          try {
+            await page.goto(target.href, { waitUntil: "domcontentloaded", timeout });
+            await page.waitForLoadState("load", { timeout: options.loadWait ?? 9000 }).catch(() => {});
+            await page.waitForLoadState("networkidle", { timeout: options.idleWait ?? 1500 }).catch(() => {});
+            localeFix = { from: langInfo.lang, to: wantLang, url: target.href };
+          } catch { /* se conserva la versión original servida */ }
+        }
+      }
+    }
+
+    say("scroll", "Cargando imágenes y contenido dinámico…", 0.25);
+    if (options.hideOverlays) await page.evaluate(hideOverlays);
+    await page.evaluate(warmUp);
+    const warm = await page.evaluate(() => window.__auraWarm).catch(() => null);
+    if (warm) say("scroll", `Carga diferida: ${warm.images - warm.unloaded}/${warm.images} imágenes cargadas (${warm.hidden} ocultas en la página real) en ${warm.ms} ms.`, 0.3);
+    await Promise.allSettled([...pending]);
+
+    say("analyze", "Detectando bloques comerciales y geometría…", 0.42);
+    const analysis = await page.evaluate(analyzePage, { maxNodes: 260 });
+    const frames = [];
+    const files = new Map();
+
+    // Fotografías del documento completo
+    const cssHeight = analysis.docH, cssWidth = analysis.docW;
+    if (cssHeight > (options.maxHeight ?? 60000)) throw new CaptureError("too-long", `La página mide ${Math.round(cssHeight)} px de alto y supera el límite de captura (${options.maxHeight ?? 60000} px).`);
+    // Una sola imagen no puede superar el límite de píxeles de Chromium: si no cabe, se divide en secciones.
+    const sliceHeight = Math.floor(maxPixel / dpr);
+    const useSections = mode !== "full" || cssHeight > sliceHeight;
+    const shots = [];
+    const shoot = async (clip, file, name, kind) => {
+      const png = await page.screenshot({ fullPage: true, clip, animations: "disabled", caret: "hide", type: "png", scale: "device" });
+      const size = pngSize(png);
+      files.set(file, png);
+      shots.push({ file, name, kind, clip, size });
+    };
+    say("capture", "Capturando en alta resolución…", 0.55);
+    // Referencia de baja resolución (primer tramo del documento) para medir la fidelidad del HTML estático.
+    const refHeight = Math.min(cssHeight, 6000);
+    const reference = { height: refHeight, png: await page.screenshot({ fullPage: true, clip: { x: 0, y: 0, width: cssWidth, height: refHeight },
+      animations: "disabled", caret: "hide", type: "png", scale: "css" }) };
+    if (mode !== "sections" && cssHeight <= sliceHeight) {
+      await shoot({ x: 0, y: 0, width: cssWidth, height: cssHeight }, "frames/pagina-completa.png", "Página completa", "page");
+    }
+    if (useSections) {
+      const max = options.maxSections ?? 14;
+      const target = Math.max(600, viewport.height * 1.15);
+      const cuts = [];
+      let start = 0;
+      const sorted = analysis.sections.filter(s => s.h >= 80);
+      for (const section of sorted) {
+        if (section.y + section.h - start >= target || section === sorted.at(-1)) {
+          const end = Math.min(cssHeight, section === sorted.at(-1) ? cssHeight : section.y + section.h);
+          cuts.push({ y: start, h: end - start, label: section.label });
+          start = end;
+        } else if (!cuts.length && section.y > start && section.y < target * 0.3) { /* cabecera pequeña: se une a la siguiente */ }
+      }
+      if (!cuts.length || start < cssHeight - 40) cuts.push({ y: start, h: cssHeight - start, label: "Final de la página" });
+      // Cortes largos se parten en trozos legibles y se limita el total.
+      const plan = [];
+      for (const cut of cuts) {
+        const parts = Math.max(1, Math.ceil(cut.h / Math.min(sliceHeight, viewport.height * 2.6)));
+        for (let i = 0; i < parts; i++) plan.push({ y: Math.round(cut.y + cut.h * i / parts), h: Math.round(cut.h / parts), label: parts > 1 ? `${cut.label} (${i + 1}/${parts})` : cut.label });
+      }
+      let merged = plan;
+      while (merged.length > max) {
+        let index = 0, best = Infinity;
+        merged.forEach((item, i) => { if (i < merged.length - 1 && item.h + merged[i + 1].h < best) { best = item.h + merged[i + 1].h; index = i; } });
+        const [a, b] = [merged[index], merged[index + 1]];
+        merged = [...merged.slice(0, index), { y: a.y, h: a.h + b.h, label: a.label }, ...merged.slice(index + 2)];
+      }
+      let i = 0;
+      for (const item of merged) {
+        i++;
+        const heading = analysis.nodes.find(node => ["title", "subtitle"].includes(node.role) && node.y >= item.y - 4 && node.y < item.y + item.h);
+        if (heading?.label) item.label = heading.label.slice(0, 60);
+        const progressValue = 0.55 + 0.15 * i / merged.length;
+        say("capture", `Capturando sección ${i}/${merged.length}…`, progressValue);
+        await shoot({ x: 0, y: item.y, width: cssWidth, height: Math.max(40, item.h) },
+          `frames/${String(i).padStart(2, "0")}-${slug(item.label)}.png`, `${String(i).padStart(2, "0")} · ${item.label}`, "section");
+      }
+    }
+
+    for (const shot of shots) {
+      const scale = shot.size.width / shot.clip.width;
+      const nodes = analysis.nodes.map(node => {
+        const top = Math.max(node.y, shot.clip.y), bottom = Math.min(node.y + node.h, shot.clip.y + shot.clip.height);
+        if (bottom - top < 6 && !(node.h < 6)) return null;
+        if (bottom - top < Math.min(node.h, 40) * 0.5) return null;
+        return { ...node, y: +(top - shot.clip.y).toFixed(1), h: +(bottom - top).toFixed(1) };
+      }).filter(Boolean);
+      frames.push({ id: `f${frames.length + 1}`, name: shot.name, file: shot.file, format: "image/png",
+        width: shot.size.width, height: shot.size.height, scale: +scale.toFixed(3),
+        cssWidth: +shot.clip.width.toFixed(1), cssHeight: +shot.clip.height.toFixed(1), role: "original", kind: shot.kind,
+        pair: slug(shot.name), offset: { x: 0, y: shot.clip.y }, nodes });
+    }
+
+    say("assets", "Guardando recursos locales…", 0.74);
+    const toLocal = new Map();
+    const mapAssets = () => {
+      for (const [href] of assets.files) {
+        if (toLocal.has(href)) continue;
+        const type = assets.types.get(href);
+        const ext = extensions[type] ?? href.split("?")[0].split(".").pop().toLowerCase();
+        if (!/^(png|jpg|webp|avif|gif|svg|woff2?|ttf|otf)$/.test(ext)) continue;
+        toLocal.set(href, `recursos/${hash(href)}.${ext}`);
+      }
+    };
+    // Estadísticas de la página real, para comparar después con el HTML reproducido (validación de fidelidad).
+    const live = await page.evaluate(() => {
+      const visible = el => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 1 && r.height > 1 && cs.visibility !== "hidden" && cs.display !== "none"; };
+      const text = (document.body.innerText || "").replace(/\s+/g, " ").trim();
+      return { text: text.length, images: [...document.images].filter(i => visible(i) && (i.currentSrc || i.src)).length,
+        height: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+        lang: (document.documentElement.lang || "").toLowerCase(), headings: document.querySelectorAll("h1,h2,h3").length };
+    }).catch(() => null);
+    // El DOM se serializa en la MISMA tarea síncrona que la marquesina: el sitio vuelve a montar la copia del bucle al cambiar medidas.
+    const serialize = async () => {
+      mapAssets();
+      const run = () => page.evaluate(`(() => { const settled = (${settleTickers.toString()})(); const snapshot = (${serializePage.toString()})(${JSON.stringify({ assets: Object.fromEntries(toLocal) })}); snapshot.__tickers = settled; return snapshot; })()`);
+      // La página puede navegar o remontarse justo al serializar (redirecciones tardías): se espera y se reintenta una vez.
+      try { return await run(); } catch (error) { if (!/context was destroyed|navigation|Target closed/i.test(String(error.message))) throw error; await page.waitForLoadState("load", { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(800); return await run(); }
+    };
+    const assemble = snap => {
+      const cssText = snap.sheets.map(sheet => {
+        const raw = sheet.text ?? assets.css.get(sheet.base) ?? "";
+        const text = mapCSS(raw, sheet.base, assets, toLocal);
+        return sheet.media ? `@media ${sheet.media} {\n${text}\n}` : text;
+      }).join("\n");
+      return ("<!doctype html>\n" + snap.html).replace(/<head([^>]*)>/i, (all, attrs) =>
+        `<head${attrs}><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`
+        + `<style data-aura-capture>${cssText.replace(/<\/style/gi, "<\\/style")}\n*,*::before,*::after{animation:none!important;transition:none!important}</style>`);
+    };
+    let snapshot = await serialize();
+    const tickers = snapshot.__tickers; delete snapshot.__tickers;
+    if (tickers) say("capture", `Marquesina superior fijada en su posición inicial (${tickers}).`, 0.8);
+    // Reintento automático: recursos referenciados que no llegaron por red se descargan de nuevo con las cookies del contexto.
+    const repair = { attempted: 0, recovered: 0, failed: [] };
+    const recover = async list => {
+      const urls = [...new Set(list.map(u => { try { return new URL(u, page.url()).href; } catch { return ""; } }))].filter(u => /^https?:\/\//i.test(u) && !assets.files.has(u)).slice(0, 80);
+      const done = await Promise.all(urls.map(async u => {
+        repair.attempted++;
+        try {
+          const res = await context.request.get(u, { timeout: 8000, headers: { referer: url.href } });
+          let type = (res.headers()["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+          const body = await res.body();
+          if (!assetTypes.test(type) && !extensions[type]) { // servidores que envían application/octet-stream: se deduce por extensión o por firma
+            const ext = u.split(/[?#]/)[0].split(".").pop().toLowerCase();
+            const byExt = { woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", otf: "font/otf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", avif: "image/avif", gif: "image/gif", svg: "image/svg+xml" }[ext];
+            const sig = body.subarray(0, 12).toString("latin1");
+            type = byExt ?? (sig.startsWith("\x89PNG") ? "image/png" : sig.startsWith("\xff\xd8") ? "image/jpeg" : sig.startsWith("RIFF") && sig.includes("WEBP") ? "image/webp" : sig.startsWith("GIF8") ? "image/gif" : sig.startsWith("wOF2") ? "font/woff2" : sig.startsWith("wOFF") ? "font/woff" : type);
+          }
+          if (!res.ok() || !body.length || body.length > 12 * 2 ** 20 || !(assetTypes.test(type) || extensions[type])) { repair.failed.push(`${res.status()} ${type} ${body.length} ${u.slice(0, 100)}`); return false; }
+          assets.files.set(u, body); assets.types.set(u, type); repair.recovered++; return true;
+        } catch (e) { repair.failed.push(`${String(e.message).split("\n")[0].slice(0, 60)} ${u.slice(0, 100)}`); return false; }
+      }));
+      return done.some(Boolean);
+    };
+    if (snapshot.missing.length && await recover(snapshot.missing)) {
+      say("assets", "Recuperando recursos que faltaban…", 0.78);
+      snapshot = await serialize(); delete snapshot.__tickers;
+    }
+    const fontMiss = [];
+    for (const sheet of snapshot.sheets) {
+      const raw = sheet.text ?? assets.css.get(sheet.base) ?? "";
+      for (const m of raw.matchAll(/url\(\s*["']?([^"')]+\.(?:woff2?|ttf|otf)[^"')]*)["']?\s*\)/gi)) {
+        try { const abs = new URL(m[1], sheet.base || url.href).href; if (!assets.files.has(abs)) fontMiss.push(abs); } catch {}
+      }
+    }
+    if (fontMiss.length && await recover(fontMiss.slice(0, 20))) { snapshot = await serialize(); delete snapshot.__tickers; }
+    const html = assemble(snapshot);
+    const used = new Set();
+    for (const match of html.matchAll(/recursos\/[a-f0-9]{12}\.[a-z0-9]+/g)) used.add(match[0]);
+    let bytes = 0;
+    for (const [href, local] of toLocal) {
+      if (!used.has(local)) continue;
+      const body = assets.files.get(href);
+      files.set(local, body);
+      bytes += body.length;
+    }
+
+    const now = new Date();
+    const product = analysis.product;
+    const id = `${slug(url.hostname.replace(/^www\./, ""))}-${slug(url.pathname) || "inicio"}-${hash(url.href).slice(0, 6)}`;
+    const episode = {
+      version: 2, id, store: product.brand || product.site || url.hostname, product: product.name || analysis.title || url.hostname,
+      hook: "", script: "", notes: `Capturado de ${url.href} el ${now.toISOString().slice(0, 10)} (${options.device === "desktop" ? "escritorio" : "móvil"} ${viewport.width}×${viewport.height}). `
+        + "Sin intervenciones todavía: añadí las propuestas desde Figma o Episode Lab.",
+      objections: [], evidence: [], interventions: [], generatedIds: true, url: url.href
+    };
+    files.set("ficha.html", html);
+    files.set("episodio.json", JSON.stringify(episode, null, 2));
+
+    say("fidelity", "Comprobando la fidelidad del HTML estructurado…", 0.84);
+    const fidelity = await measureFidelity(browser, scratch, { html, files, reference, cssWidth, viewport, device })
+      .catch(error => ({ score: null, method: "pixel-diff", note: "No se pudo medir: " + error.message.split("\n")[0] }));
+
+    const quality = await validateQuality(browser, scratch, { html, files, live, snapshot, repair, wantLang, fidelity, viewport, device, docH: analysis.docH, localeFix })
+      .catch(error => ({ level: "warn", score: null, issues: [{ code: "validator-error", severity: "warn", message: "No se pudo validar la fidelidad: " + error.message.split("\n")[0] }], repair }));
+    say("fidelity", quality.level === "ok" ? "Fidelidad verificada." : `Fidelidad: ${quality.issues.length} aviso(s).`, 0.95);
+
+    const manifest = {
+      format: "AURA_EPISODE", formatVersion: 1, id, name: episode.product, store: episode.store, product: episode.product,
+      createdAt: now.toISOString(), generator: { name: "AURA CAPTURE", version: "1.0", engine: `Playwright/Chromium ${browser.version()}` },
+      source: { type: "url", url: url.href, finalUrl: page.url(), capturedAt: now.toISOString(), status,
+        viewport: { width: viewport.width, height: viewport.height, deviceScaleFactor: dpr, mobile: device.isMobile }, capture: mode },
+      html: { entry: "ficha.html", episode: "episodio.json", assets: used.size, bytes, missing: snapshot.missing },
+      theme: analysis.theme, product_info: analysis.product, fidelity, quality,
+      pairs: [], frames
+    };
+    files.set("aura-package.json", JSON.stringify(manifest, null, 2));
+    say("done", "Paquete listo.", 1);
+    const roles = {};
+    for (const node of analysis.nodes) roles[node.role] = (roles[node.role] ?? 0) + 1;
+    return { files, manifest, summary: { quality, localeFix, id, frames: frames.length, assets: used.size, nodes: analysis.nodes.length, roles, fidelity,
+      pageHeight: analysis.docH, missing: snapshot.missing.length } };
+  } catch (error) {
+    if (options.signal?.aborted) throw new CaptureError("cancelled", "Importación cancelada.");
+    throw error;
+  } finally {
+    await browser.close().catch(() => {});
+    await rm(scratch, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+/** Renderiza el HTML estático sin scripts ni red y lo compara con la captura de la página real. */
+async function measureFidelity(browser, scratch, { html, files, reference, cssWidth, viewport, device }) {
+  const dir = join(scratch, "fidelity");
+  const { mkdir } = await import("node:fs/promises");
+  await mkdir(join(dir, "recursos"), { recursive: true });
+  await writeFile(join(dir, "ficha.html"), html);
+  for (const [path, body] of files) if (path.startsWith("recursos/")) await writeFile(join(dir, path), body);
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: device.isMobile, javaScriptEnabled: false, offline: true });
+  try {
+    const page = await context.newPage();
+    await page.goto(pathToFileURL(join(dir, "ficha.html")).href, { waitUntil: "load", timeout: 30000 });
+    const reproduced = await page.screenshot({ fullPage: true, clip: { x: 0, y: 0, width: cssWidth, height: reference.height }, animations: "disabled", type: "png" });
+    const compare = await browser.newContext({ viewport: { width: 400, height: 400 } });
+    try {
+      const view = await compare.newPage();
+      const result = await view.evaluate(async ([a, b]) => {
+        const load = async source => { const image = new Image(); image.src = "data:image/png;base64," + source; await image.decode(); return image; };
+        const [one, two] = await Promise.all([load(a), load(b)]);
+        const width = 160;
+        const sample = image => {
+          const height = Math.max(1, Math.round(image.naturalHeight * width / image.naturalWidth));
+          const canvas = new OffscreenCanvas(width, height); const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(image, 0, 0, width, height); return { height, data: ctx.getImageData(0, 0, width, height).data };
+        };
+        const x = sample(one), y = sample(two);
+        const rows = Math.min(x.height, y.height);
+        let diff = 0;
+        for (let i = 0; i < width * rows * 4; i += 4) diff += (Math.abs(x.data[i] - y.data[i]) + Math.abs(x.data[i + 1] - y.data[i + 1]) + Math.abs(x.data[i + 2] - y.data[i + 2])) / 765;
+        const pixels = width * rows;
+        const heightRatio = Math.min(one.naturalHeight / one.naturalWidth, two.naturalHeight / two.naturalWidth)
+          / Math.max(one.naturalHeight / one.naturalWidth, two.naturalHeight / two.naturalWidth);
+        return { mean: diff / pixels, heightRatio };
+      }, [reference.png.toString("base64"), reproduced.toString("base64")]);
+      const score = Math.max(0, Math.min(1, (1 - result.mean) * (0.5 + 0.5 * result.heightRatio)));
+      return { score: +score.toFixed(3), method: "pixel-diff", heightRatio: +result.heightRatio.toFixed(3),
+        note: score >= 0.85 ? "El HTML estructurado reproduce fielmente la página." : "El HTML estático difiere de la página real; usá la captura visual fiel." };
+    } finally { await compare.close(); }
+  } finally { await context.close(); }
+}
+
+
+/**
+ * Validación universal de fidelidad: renderiza el HTML entregado sin red y lo compara con la página real.
+ * Sin reglas por tienda: solo medidas (imágenes rotas, fuentes, texto, estructura, idioma, altura, píxeles).
+ */
+async function validateQuality(browser, scratch, { html, files, live, snapshot, repair, wantLang, fidelity, viewport, device, docH, localeFix }) {
+  const dir = join(scratch, "quality");
+  const { mkdir } = await import("node:fs/promises");
+  await mkdir(join(dir, "recursos"), { recursive: true });
+  await writeFile(join(dir, "ficha.html"), html);
+  for (const [path, body] of files) if (path.startsWith("recursos/")) await writeFile(join(dir, path), body);
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: device.isMobile, offline: true });
+  const issues = [];
+  const add = (code, severity, message, extra) => issues.push({ code, severity, message, ...(extra ?? {}) });
+  try {
+    const page = await context.newPage();
+    await page.goto(pathToFileURL(join(dir, "ficha.html")).href, { waitUntil: "load", timeout: 30000 });
+    await page.evaluate(() => document.fonts.ready).catch(() => {});
+    const out = await page.evaluate(() => {
+      const visible = el => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 1 && r.height > 1 && cs.visibility !== "hidden" && cs.display !== "none"; };
+      const imgs = [...document.images].filter(visible);
+      const broken = imgs.filter(i => i.getAttribute("src") && i.complete && !i.naturalWidth).map(i => (i.getAttribute("src") || "").slice(0, 80));
+      const noSrc = imgs.filter(i => !i.getAttribute("src")).length;
+      const text = (document.body.innerText || "").replace(/\s+/g, " ").trim();
+      return { broken, noSrc, images: imgs.length, text: text.length,
+        height: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight), headings: document.querySelectorAll("h1,h2,h3").length,
+        lang: (document.documentElement.lang || "").toLowerCase(), width: document.documentElement.scrollWidth,
+        fontsFailed: [...document.fonts].filter(f => f.status === "error").map(f => f.family.replace(/["']/g, "")) };
+    });
+    const ratio = (a, b) => (a && b) ? Math.min(a, b) / Math.max(a, b) : 1;
+    const brokenN = out.broken.length, miss = snapshot.missing.length;
+    const bad = Math.max(brokenN, miss);
+    if (bad) add("images-missing", (live?.images ? bad / live.images > 0.1 : true) || bad > 5 ? "fail" : "warn",
+      `${bad} imagen(es) no se pudieron reproducir${repair.attempted ? ` (se reintentó recuperar ${repair.attempted} recurso(s); ${repair.recovered} recuperado(s))` : ""}.`, { count: bad, sample: [...out.broken, ...snapshot.missing].map(x => String(x).slice(0, 90)).slice(0, 5) });
+    if (live?.images > 4 && out.images < live.images * 0.85) add("images-count", "warn", `Se reprodujeron ${out.images} de ${live.images} imágenes visibles.`, { live: live.images, got: out.images });
+    if (live?.text && out.text < live.text * 0.8) add("text-coverage", out.text < live.text * 0.6 ? "fail" : "warn", `Texto reproducido: ${Math.round(out.text / live.text * 100)} % del original.`, { live: live.text, got: out.text });
+    if (live?.headings > 2 && out.headings < live.headings * 0.8) add("sections-missing", "warn", `Faltan secciones: ${out.headings} de ${live.headings} títulos.`, { live: live.headings, got: out.headings });
+    const hr = ratio(out.height, live?.height ?? docH);
+    if (hr < 0.9) add("height-mismatch", hr < 0.75 ? "fail" : "warn", `Altura reproducida ${out.height}px vs real ${live?.height ?? docH}px.`, { ratio: +hr.toFixed(3) });
+    if (out.width > viewport.width * 1.15) add("horizontal-overflow", "warn", `El HTML se desborda horizontalmente (${out.width}px sobre ${viewport.width}px).`);
+    if (out.fontsFailed.length) add("fonts-missing", new Set(out.fontsFailed).size >= 3 ? "warn" : "info", `Tipografías no cargadas: ${[...new Set(out.fontsFailed)].slice(0, 4).join(", ")}.`, { fonts: [...new Set(out.fontsFailed)] });
+    const lang = (live?.lang || out.lang || "").split("-")[0];
+    if (lang && wantLang && lang !== wantLang) add("language", "info", `La página está en "${lang}" (se pidió "${wantLang}")${localeFix ? "" : ""}: es el idioma propio del sitio; no se traduce.`, { lang, wanted: wantLang });
+    if (fidelity?.score != null && fidelity.score < 0.7) add("pixel-fidelity", fidelity.score < 0.5 ? "fail" : "warn", `Similitud visual del HTML: ${Math.round(fidelity.score * 100)} %.`, { score: fidelity.score });
+    const rank = { info: 0, warn: 1, fail: 2 };
+    const worst = issues.reduce((m, i) => Math.max(m, rank[i.severity]), 0);
+    const level = ["ok", "warn", "fail"][worst];
+    return { level, score: fidelity?.score ?? null, issues, repair: { attempted: repair.attempted, recovered: repair.recovered, failed: repair.failed.slice(0, 4) },
+      stats: { live, repro: { images: out.images, text: out.text, height: out.height, headings: out.headings } },
+      advice: level === "ok" ? null : (fidelity?.score != null && fidelity.score < 0.85 ? "Usá el modo imagen (captura visual fiel): reproduce la página tal como se ve." : "Revisá los avisos antes de usar esta importación.") };
+  } finally { await context.close(); }
+}

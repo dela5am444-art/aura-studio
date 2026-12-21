@@ -1,0 +1,1756 @@
+{
+  "format": "AURA_EPISODE",
+  "formatVersion": 1,
+  "id": "bang-olufsen-com-es-es-auriculares-beoplay-h100-7e7fac",
+  "name": "Beoplay H100 - Circumaurales Auriculares",
+  "store": "Bang & Olufsen",
+  "product": "Beoplay H100 - Circumaurales Auriculares",
+  "createdAt": "2026-12-07T15:24:46.087Z",
+  "generator": {
+    "name": "AURA CAPTURE",
+    "version": "1.0",
+    "engine": "Playwright/Chromium 158.0.8127.88"
+  },
+  "source": {
+    "type": "url",
+    "url": "https://www.bang-olufsen.com/es/es/auriculares/beoplay-h100",
+    "finalUrl": "https://www.bang-olufsen.com/es/es/auriculares/beoplay-h100",
+    "capturedAt": "2026-12-07T15:24:46.087Z",
+    "status": 200,
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 2,
+      "mobile": true
+    },
+    "capture": "both"
+  },
+  "html": {
+    "entry": "ficha.html",
+    "episode": "episodio.json",
+    "assets": 49,
+    "bytes": 2172890,
+    "missing": []
+  },
+  "theme": {
+    "background": "rgba(0, 0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "fontFamily": "BeoSupreme, \"Lexend Deca\", Arial, Helvetica, sans-serif",
+    "headingFont": "BeoSupreme, \"Lexend Deca\", Arial, Helvetica, sans-serif",
+    "loadedFonts": [
+      "icons",
+      "BeoSupreme"
+    ]
+  },
+  "product_info": {
+    "name": "Beoplay H100 - Circumaurales Auriculares",
+    "brand": "Bang & Olufsen",
+    "site": "bang-olufsen.com",
+    "price": "1700.00",
+    "currency": "EUR",
+    "description": "Beoplay H100 - Circumaurales Auriculares. Beoplay H100 ofrece un sonido envolvente y un diseño lujoso construido para resistir la prueba del tiempo. Estos avanzados auriculares, optimizados para Dolby Atmos, cuentan con controladores de titanio y cancelación de ruido de última generación.  Cada compra incluye un estuche de cuero exclusivo para proteger y llevar tus auriculares con estilo."
+  },
+  "fidelity": {
+    "score": 0.909,
+    "method": "pixel-diff",
+    "heightRatio": 1,
+    "note": "El HTML estructurado reproduce fielmente la página."
+  },
+  "pairs": [],
+  "frames": [
+    {
+      "id": "f1",
+      "name": "01 · BEOPLAY H100",
+      "file": "frames/01-beoplay-h100.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 4174,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 2087,
+      "role": "original",
+      "kind": "section",
+      "pair": "01-beoplay-h100",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "id": "n1",
+          "role": "image",
+          "label": "A man wearing H100 infinite black while looking to his side",
+          "tag": "img",
+          "x": 0,
+          "y": 40,
+          "w": 390,
+          "h": 844,
+          "source": "dom"
+        },
+        {
+          "id": "n2",
+          "role": "block",
+          "label": "BEOPLAY H100",
+          "tag": "main",
+          "x": 0,
+          "y": 40,
+          "w": 390,
+          "h": 2047,
+          "source": "dom"
+        },
+        {
+          "id": "n3",
+          "role": "button",
+          "label": "Menú",
+          "tag": "button",
+          "x": 16,
+          "y": 62.9,
+          "w": 76,
+          "h": 18,
+          "source": "dom"
+        },
+        {
+          "id": "n4",
+          "role": "title",
+          "label": "BEOPLAY H100",
+          "tag": "h1",
+          "x": 12,
+          "y": 617,
+          "w": 362,
+          "h": 20,
+          "source": "dom"
+        },
+        {
+          "id": "n5",
+          "role": "button",
+          "label": "DESDE1700 €",
+          "tag": "div",
+          "x": 10,
+          "y": 804,
+          "w": 370,
+          "h": 80,
+          "source": "dom"
+        },
+        {
+          "id": "n6",
+          "role": "price",
+          "label": "DESDE1700 €",
+          "tag": "div",
+          "x": 252.4,
+          "y": 834,
+          "w": 100.6,
+          "h": 20,
+          "source": "dom"
+        },
+        {
+          "id": "n7",
+          "role": "price",
+          "label": "1700 €",
+          "tag": "span",
+          "x": 305.6,
+          "y": 836,
+          "w": 47.4,
+          "h": 15,
+          "source": "dom"
+        },
+        {
+          "id": "n8",
+          "role": "gallery",
+          "label": "Galería de fotos",
+          "tag": "div",
+          "x": 1,
+          "y": 900,
+          "w": 388,
+          "h": 390,
+          "source": "dom"
+        },
+        {
+          "id": "n9",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 7,
+          "y": 907,
+          "w": 376,
+          "h": 376,
+          "source": "dom"
+        },
+        {
+          "id": "n10",
+          "role": "image",
+          "label": "Beoplay H100 Navy as a three-quarter view",
+          "tag": "img",
+          "x": 7,
+          "y": 907,
+          "w": 376,
+          "h": 376,
+          "source": "dom"
+        },
+        {
+          "id": "n11",
+          "role": "button",
+          "label": "Zoom in",
+          "tag": "button",
+          "x": 338,
+          "y": 1290,
+          "w": 40,
+          "h": 40,
+          "source": "dom"
+        },
+        {
+          "id": "n12",
+          "role": "button",
+          "label": "1",
+          "tag": "button",
+          "x": 107,
+          "y": 1306,
+          "w": 8,
+          "h": 8,
+          "source": "dom"
+        },
+        {
+          "id": "n13",
+          "role": "subtitle",
+          "label": "Lo último en auriculares Supraaurales",
+          "tag": "h2",
+          "x": 36,
+          "y": 1393,
+          "w": 318,
+          "h": 36,
+          "source": "dom"
+        },
+        {
+          "id": "n14",
+          "role": "text",
+          "label": "Beoplay H100 ofrece un sonido envolvente y un diseño lujoso construido para resistir la pr",
+          "tag": "p",
+          "x": 36,
+          "y": 1429,
+          "w": 318,
+          "h": 140,
+          "source": "dom"
+        },
+        {
+          "id": "n15",
+          "role": "button",
+          "label": "Más información",
+          "tag": "button",
+          "x": 317,
+          "y": 1723,
+          "w": 20,
+          "h": 20,
+          "source": "dom"
+        },
+        {
+          "id": "n16",
+          "role": "price",
+          "label": "1700 €",
+          "tag": "div",
+          "x": 36,
+          "y": 1802,
+          "w": 57.5,
+          "h": 28,
+          "source": "dom"
+        },
+        {
+          "id": "n17",
+          "role": "price",
+          "label": "1700 €",
+          "tag": "p",
+          "x": 36,
+          "y": 1802,
+          "w": 57.5,
+          "h": 28,
+          "source": "dom"
+        },
+        {
+          "id": "n18",
+          "role": "price",
+          "label": "1700 €",
+          "tag": "span",
+          "x": 36,
+          "y": 1805,
+          "w": 57.5,
+          "h": 22,
+          "source": "dom"
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "name": "02 · Unos auriculares de diadema que se basan en años de desarrol",
+      "file": "frames/02-unos-auriculares-de-diadema-que-se-basan-en-anos.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 4174,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 2087,
+      "role": "original",
+      "kind": "section",
+      "pair": "02-unos-auriculares-de-diadema-que-se-basan-en-a",
+      "offset": {
+        "x": 0,
+        "y": 2087
+      },
+      "nodes": [
+        {
+          "id": "n2",
+          "role": "block",
+          "label": "BEOPLAY H100",
+          "tag": "main",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 2087,
+          "source": "dom"
+        },
+        {
+          "id": "n19",
+          "role": "subtitle",
+          "label": "Unos auriculares de diadema que se basan en años de desarrollo e historia para redefinir l",
+          "tag": "h2",
+          "x": 36,
+          "y": 137,
+          "w": 318,
+          "h": 232,
+          "source": "dom"
+        },
+        {
+          "id": "n20",
+          "role": "image",
+          "label": "Person listing to music on the train with Beoplay H100",
+          "tag": "img",
+          "x": 16,
+          "y": 543,
+          "w": 358,
+          "h": 460.3,
+          "source": "dom"
+        },
+        {
+          "id": "n21",
+          "role": "image",
+          "label": "Beoplay H100 hanging on a bikes steer",
+          "tag": "img",
+          "x": 81.7,
+          "y": 1059.3,
+          "w": 286.3,
+          "h": 400.9,
+          "source": "dom"
+        },
+        {
+          "id": "n22",
+          "role": "text",
+          "label": "Sin presión. Sin distracciones. Perdidos en el momento. Es cuando nos encontramos. Y para ",
+          "tag": "p",
+          "x": 81.7,
+          "y": 1476.2,
+          "w": 286.3,
+          "h": 182,
+          "source": "dom"
+        },
+        {
+          "id": "n23",
+          "role": "image",
+          "label": "",
+          "tag": "video",
+          "x": 0,
+          "y": 1786.3,
+          "w": 390,
+          "h": 300.7,
+          "source": "dom"
+        },
+        {
+          "id": "n24",
+          "role": "subtitle",
+          "label": "Fidelidad duradera.",
+          "tag": "h2",
+          "x": 32,
+          "y": 1834.3,
+          "w": 326,
+          "h": 32,
+          "source": "dom"
+        },
+        {
+          "id": "n25",
+          "role": "text",
+          "label": "Graves intensos y potencia impecable. El excelente diseño técnico de los Beoplay H100 le o",
+          "tag": "p",
+          "x": 32,
+          "y": 1890.3,
+          "w": 326,
+          "h": 104,
+          "source": "dom"
+        }
+      ]
+    },
+    {
+      "id": "f3",
+      "name": "03 · BEOPLAY H100 (3/10)",
+      "file": "frames/03-beoplay-h100-3-10.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 4174,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 2087,
+      "role": "original",
+      "kind": "section",
+      "pair": "03-beoplay-h100-3-10",
+      "offset": {
+        "x": 0,
+        "y": 4174
+      },
+      "nodes": [
+        {
+          "id": "n2",
+          "role": "block",
+          "label": "BEOPLAY H100",
+          "tag": "main",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 2087,
+          "source": "dom"
+        },
+        {
+          "id": "n23",
+          "role": "image",
+          "label": "",
+          "tag": "video",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 543.3,
+          "source": "dom"
+        },
+        {
+          "id": "n26",
+          "role": "gallery",
+          "label": "Galería de fotos",
+          "tag": "div",
+          "x": 16,
+          "y": 573.3,
+          "w": 358,
+          "h": 1513.7,
+          "source": "dom"
+        },
+        {
+          "id": "n27",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 16,
+          "y": 605.3,
+          "w": 358,
+          "h": 201.4,
+          "source": "dom"
+        },
+        {
+          "id": "n28",
+          "role": "image",
+          "label": "Close-up on the headphone details of the Beoplay H100 with HiRes logo",
+          "tag": "img",
+          "x": 16,
+          "y": 605.3,
+          "w": 358,
+          "h": 201.4,
+          "source": "dom"
+        },
+        {
+          "id": "n29",
+          "role": "text",
+          "label": "Una calidad como nunca antes. Estos auriculares de diadema, con drivers de titanio persona",
+          "tag": "p",
+          "x": 16,
+          "y": 868.7,
+          "w": 358,
+          "h": 234,
+          "source": "dom"
+        },
+        {
+          "id": "n30",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 16,
+          "y": 1174.7,
+          "w": 358,
+          "h": 201.4,
+          "source": "dom"
+        },
+        {
+          "id": "n31",
+          "role": "image",
+          "label": "Close-up of the Beoplay H100 ear cushions",
+          "tag": "img",
+          "x": 16,
+          "y": 1174.7,
+          "w": 358,
+          "h": 201.4,
+          "source": "dom"
+        },
+        {
+          "id": "n32",
+          "role": "text",
+          "label": "Para apreciar un gran sonido se necesita silencio, por eso los Beoplay H100 tienen diez mi",
+          "tag": "p",
+          "x": 16,
+          "y": 1438.1,
+          "w": 358,
+          "h": 260,
+          "source": "dom"
+        },
+        {
+          "id": "n33",
+          "role": "image",
+          "label": "",
+          "tag": "video",
+          "x": 16,
+          "y": 1770.1,
+          "w": 358,
+          "h": 201.4,
+          "source": "dom"
+        },
+        {
+          "id": "n34",
+          "role": "text",
+          "label": "Pase de escuchar música al mundo exterior con un giro. Use la rueda táctil de diseño impec",
+          "tag": "p",
+          "x": 16,
+          "y": 2033.5,
+          "w": 358,
+          "h": 53.5,
+          "source": "dom"
+        }
+      ]
+    },
+    {
+      "id": "f4",
+      "name": "04 · Contigo hoy y mañana.",
+      "file": "frames/04-contigo-hoy-y-manana.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 4174,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 2087,
+      "role": "original",
+      "kind": "section",
+      "pair": "04-contigo-hoy-y-manana",
+      "offset": {
+        "x": 0,
+        "y": 6261
+      },
+      "nodes": [
+        {
+          "id": "n2",
+          "role": "block",
+          "label": "BEOPLAY H100",
+          "tag": "main",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 2087,
+          "source": "dom"
+        },
+        {
+          "id": "n26",
+          "role": "gallery",
+          "label": "Galería de fotos",
+          "tag": "div",
+          "x": 16,
+          "y": 0,
+          "w": 358,
+          "h": 82.4,
+          "source": "dom"
+        },
+        {
+          "id": "n34",
+          "role": "text",
+          "label": "Pase de escuchar música al mundo exterior con un giro. Use la rueda táctil de diseño impec",
+          "tag": "p",
+          "x": 16,
+          "y": 0,
+          "w": 358,
+          "h": 50.5,
+          "source": "dom"
+        },
+        {
+          "id": "n35",
+          "role": "image",
+          "label": "",
+          "tag": "video",
+          "x": 16,
+          "y": 166.5,
+          "w": 358,
+          "h": 358,
+          "source": "dom"
+        },
+        {
+          "id": "n36",
+          "role": "text",
+          "label": "Lleve su experiencia de escucha al siguiente nivel con una nueva dimensión de inmersión. B",
+          "tag": "p",
+          "x": 16,
+          "y": 600.5,
+          "w": 358,
+          "h": 260,
+          "source": "dom"
+        },
+        {
+          "id": "n37",
+          "role": "button",
+          "label": "Más información",
+          "tag": "div",
+          "x": 16,
+          "y": 860.5,
+          "w": 191.2,
+          "h": 68,
+          "source": "dom"
+        },
+        {
+          "id": "n38",
+          "role": "button",
+          "label": "Más información",
+          "tag": "div",
+          "x": 16,
+          "y": 860.5,
+          "w": 191.2,
+          "h": 68,
+          "source": "dom"
+        },
+        {
+          "id": "n39",
+          "role": "button",
+          "label": "Más información",
+          "tag": "a",
+          "x": 16,
+          "y": 888.5,
+          "w": 191.2,
+          "h": 40,
+          "source": "dom"
+        },
+        {
+          "id": "n40",
+          "role": "image",
+          "label": "",
+          "tag": "video",
+          "x": 0,
+          "y": 982.5,
+          "w": 390,
+          "h": 844,
+          "source": "dom"
+        },
+        {
+          "id": "n41",
+          "role": "subtitle",
+          "label": "Contigo hoy y mañana.",
+          "tag": "h2",
+          "x": 32,
+          "y": 1568.5,
+          "w": 326,
+          "h": 32,
+          "source": "dom"
+        },
+        {
+          "id": "n42",
+          "role": "text",
+          "label": "Los Beoplay H100 evolucionan: materiales de calidad que duran año tras año y unas prestaci",
+          "tag": "p",
+          "x": 32,
+          "y": 1624.5,
+          "w": 326,
+          "h": 130,
+          "source": "dom"
+        },
+        {
+          "id": "n43",
+          "role": "image",
+          "label": "Close-up on the parts of Beoplay H100",
+          "tag": "img",
+          "x": 16,
+          "y": 1908.5,
+          "w": 358,
+          "h": 178.5,
+          "source": "dom"
+        }
+      ]
+    },
+    {
+      "id": "f5",
+      "name": "05 · Defendemos nuestra calidad y nuestro cuidado, por eso los Be",
+      "file": "frames/05-defendemos-nuestra-calidad-y-nuestro-cuidado-por.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 4174,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 2087,
+      "role": "original",
+      "kind": "section",
+      "pair": "05-defendemos-nuestra-calidad-y-nuestro-cuidado-",
+      "offset": {
+        "x": 0,
+        "y": 8348
+      },
+      "nodes": [
+        {
+          "id": "n2",
+          "role": "block",
+          "label": "BEOPLAY H100",
+          "tag": "main",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 2087,
+          "source": "dom"
+        },
+        {
+          "id": "n43",
+          "role": "image",
+          "label": "Close-up on the parts of Beoplay H100",
+          "tag": "img",
+          "x": 16,
+          "y": 0,
+          "w": 358,
+          "h": 281.8,
+          "source": "dom"
+        },
+        {
+          "id": "n44",
+          "role": "image",
+          "label": "Closer details on the ear cushions for the Beoplay H100",
+          "tag": "img",
+          "x": 81.7,
+          "y": 337.8,
+          "w": 286.3,
+          "h": 400.9,
+          "source": "dom"
+        },
+        {
+          "id": "n45",
+          "role": "text",
+          "label": "Todos los componentes se pueden cambiar o reparar: la batería, la diadema, las almohadilla",
+          "tag": "p",
+          "x": 81.7,
+          "y": 754.6,
+          "w": 286.3,
+          "h": 494,
+          "source": "dom"
+        },
+        {
+          "id": "n46",
+          "role": "subtitle",
+          "label": "Defendemos nuestra calidad y nuestro cuidado, por eso los Beoplay H100 vienen con una gara",
+          "tag": "h2",
+          "x": 36,
+          "y": 1414.6,
+          "w": 318,
+          "h": 232,
+          "source": "dom"
+        },
+        {
+          "id": "n47",
+          "role": "button",
+          "label": "Más información",
+          "tag": "div",
+          "x": 36,
+          "y": 1646.6,
+          "w": 191.2,
+          "h": 79.4,
+          "source": "dom"
+        },
+        {
+          "id": "n48",
+          "role": "button",
+          "label": "Más información",
+          "tag": "a",
+          "x": 36,
+          "y": 1678.6,
+          "w": 191.2,
+          "h": 44,
+          "source": "dom"
+        },
+        {
+          "id": "n49",
+          "role": "image",
+          "label": "Beoplay H100 laying on a table",
+          "tag": "img",
+          "x": 0,
+          "y": 1786,
+          "w": 390,
+          "h": 301,
+          "source": "dom"
+        },
+        {
+          "id": "n50",
+          "role": "subtitle",
+          "label": "La ciencia del arte",
+          "tag": "h2",
+          "x": 32,
+          "y": 1834,
+          "w": 326,
+          "h": 32,
+          "source": "dom"
+        },
+        {
+          "id": "n51",
+          "role": "text",
+          "label": "Hemos trabajado con lo mejor de Bang & Olufsen para hacerlo aún mejor. Una silueta elegant",
+          "tag": "p",
+          "x": 32,
+          "y": 1890,
+          "w": 326,
+          "h": 156,
+          "source": "dom"
+        }
+      ]
+    },
+    {
+      "id": "f6",
+      "name": "06 · BEOPLAY H100 (6/10)",
+      "file": "frames/06-beoplay-h100-6-10.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 4174,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 2087,
+      "role": "original",
+      "kind": "section",
+      "pair": "06-beoplay-h100-6-10",
+      "offset": {
+        "x": 0,
+        "y": 10436
+      },
+      "nodes": [
+        {
+          "id": "n2",
+          "role": "block",
+          "label": "BEOPLAY H100",
+          "tag": "main",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 2087,
+          "source": "dom"
+        },
+        {
+          "id": "n49",
+          "role": "image",
+          "label": "Beoplay H100 laying on a table",
+          "tag": "img",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 542,
+          "source": "dom"
+        },
+        {
+          "id": "n52",
+          "role": "image",
+          "label": "",
+          "tag": "video",
+          "x": 16,
+          "y": 604,
+          "w": 358,
+          "h": 201.4,
+          "source": "dom"
+        },
+        {
+          "id": "n53",
+          "role": "text",
+          "label": "Los Beoplay H100 ofrecen una experiencia que resulta instintiva y natural, sin esfuerzos. ",
+          "tag": "p",
+          "x": 16,
+          "y": 867.4,
+          "w": 358,
+          "h": 156,
+          "source": "dom"
+        },
+        {
+          "id": "n54",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 16,
+          "y": 1095.4,
+          "w": 358,
+          "h": 201.4,
+          "source": "dom"
+        },
+        {
+          "id": "n55",
+          "role": "image",
+          "label": "Close-up of the Beoplay H100 Hourglass sand's details",
+          "tag": "img",
+          "x": 16,
+          "y": 1095.4,
+          "w": 358,
+          "h": 201.4,
+          "source": "dom"
+        },
+        {
+          "id": "n56",
+          "role": "text",
+          "label": "La nueva interfaz táctil de cristal endurecido resistente a los arañazos es suave como la ",
+          "tag": "p",
+          "x": 16,
+          "y": 1358.8,
+          "w": 358,
+          "h": 156,
+          "source": "dom"
+        },
+        {
+          "id": "n57",
+          "role": "image",
+          "label": "",
+          "tag": "video",
+          "x": 16,
+          "y": 1586.8,
+          "w": 358,
+          "h": 201.4,
+          "source": "dom"
+        },
+        {
+          "id": "n58",
+          "role": "text",
+          "label": "Póngaselos y sumérjase en un mundo de serenidad. Gracias a las varias capas de espuma de a",
+          "tag": "p",
+          "x": 16,
+          "y": 1850.1,
+          "w": 358,
+          "h": 208,
+          "source": "dom"
+        }
+      ]
+    },
+    {
+      "id": "f7",
+      "name": "07 · Eleva tu estilo. Elige entre los colores clásicos Infinite B",
+      "file": "frames/07-eleva-tu-estilo-elige-entre-los-colores-clasicos.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 4174,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 2087,
+      "role": "original",
+      "kind": "section",
+      "pair": "07-eleva-tu-estilo-elige-entre-los-colores-clasi",
+      "offset": {
+        "x": 0,
+        "y": 12523
+      },
+      "nodes": [
+        {
+          "id": "n2",
+          "role": "block",
+          "label": "BEOPLAY H100",
+          "tag": "main",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 2087,
+          "source": "dom"
+        },
+        {
+          "id": "n59",
+          "role": "image",
+          "label": "Imagen atractiva del Beoplay H100 en color Sunset Apricot",
+          "tag": "img",
+          "x": 16,
+          "y": 87.1,
+          "w": 358,
+          "h": 358,
+          "source": "dom"
+        },
+        {
+          "id": "n60",
+          "role": "text",
+          "label": "La certificación Cradle to Cradle Certified® Full Scope evalúa los productos en cinco cate",
+          "tag": "p",
+          "x": 16,
+          "y": 577.1,
+          "w": 358,
+          "h": 156,
+          "source": "dom"
+        },
+        {
+          "id": "n61",
+          "role": "text",
+          "label": "Diseñado para adaptarse con el paso del tiempo. El Beoplay H100 incorpora características ",
+          "tag": "p",
+          "x": 16,
+          "y": 753.1,
+          "w": 358,
+          "h": 364,
+          "source": "dom"
+        },
+        {
+          "id": "n62",
+          "role": "subtitle",
+          "label": "Eleva tu estilo. Elige entre los colores clásicos Infinite Black y Hourglass Sand, o el Ce",
+          "tag": "h2",
+          "x": 36,
+          "y": 1395.1,
+          "w": 318,
+          "h": 168,
+          "source": "dom"
+        },
+        {
+          "id": "n63",
+          "role": "gallery",
+          "label": "Galería de fotos",
+          "tag": "div",
+          "x": 0,
+          "y": 1623.1,
+          "w": 390,
+          "h": 463.9,
+          "source": "dom"
+        },
+        {
+          "id": "n64",
+          "role": "image",
+          "label": "Beoplay H100 hanging on a brown bag",
+          "tag": "img",
+          "x": 18,
+          "y": 1655.1,
+          "w": 275.1,
+          "h": 320.4,
+          "source": "dom"
+        },
+        {
+          "id": "n65",
+          "role": "gallery",
+          "label": "Galería de fotos",
+          "tag": "ul",
+          "x": 18,
+          "y": 1655.1,
+          "w": 372,
+          "h": 431.9,
+          "source": "dom"
+        },
+        {
+          "id": "n66",
+          "role": "image",
+          "label": "Person wearing Beoplay H100 Century brown laying on a chair",
+          "tag": "img",
+          "x": 313.1,
+          "y": 1655.1,
+          "w": 76.9,
+          "h": 320.4,
+          "source": "dom"
+        },
+        {
+          "id": "n67",
+          "role": "image",
+          "label": "Person sitting in car wearing Beoplay H100",
+          "tag": "img",
+          "x": 18,
+          "y": 1995.6,
+          "w": 372,
+          "h": 91.4,
+          "source": "dom"
+        }
+      ]
+    },
+    {
+      "id": "f8",
+      "name": "08 · Nadie puede afirmar haber creado los auriculares perfectos, ",
+      "file": "frames/08-nadie-puede-afirmar-haber-creado-los-auriculares.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 4174,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 2087,
+      "role": "original",
+      "kind": "section",
+      "pair": "08-nadie-puede-afirmar-haber-creado-los-auricula",
+      "offset": {
+        "x": 0,
+        "y": 14610
+      },
+      "nodes": [
+        {
+          "id": "n2",
+          "role": "block",
+          "label": "BEOPLAY H100",
+          "tag": "main",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 2087,
+          "source": "dom"
+        },
+        {
+          "id": "n63",
+          "role": "gallery",
+          "label": "Galería de fotos",
+          "tag": "div",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 261.8,
+          "source": "dom"
+        },
+        {
+          "id": "n65",
+          "role": "gallery",
+          "label": "Galería de fotos",
+          "tag": "ul",
+          "x": 18,
+          "y": 0,
+          "w": 372,
+          "h": 229.8,
+          "source": "dom"
+        },
+        {
+          "id": "n67",
+          "role": "image",
+          "label": "Person sitting in car wearing Beoplay H100",
+          "tag": "img",
+          "x": 18,
+          "y": 0,
+          "w": 372,
+          "h": 227.9,
+          "source": "dom"
+        },
+        {
+          "id": "n68",
+          "role": "subtitle",
+          "label": "Nadie puede afirmar haber creado los auriculares perfectos, pero creemos que estos están c",
+          "tag": "h2",
+          "x": 36,
+          "y": 321.9,
+          "w": 318,
+          "h": 168,
+          "source": "dom"
+        },
+        {
+          "id": "n69",
+          "role": "image",
+          "label": "Leather pouch and headset in infinite black",
+          "tag": "img",
+          "x": 16,
+          "y": 603.9,
+          "w": 358,
+          "h": 358,
+          "source": "dom"
+        },
+        {
+          "id": "n70",
+          "role": "button",
+          "label": "Descubre más",
+          "tag": "div",
+          "x": 16,
+          "y": 1245.9,
+          "w": 170,
+          "h": 68,
+          "source": "dom"
+        },
+        {
+          "id": "n71",
+          "role": "button",
+          "label": "Descubre más",
+          "tag": "div",
+          "x": 16,
+          "y": 1245.9,
+          "w": 170,
+          "h": 68,
+          "source": "dom"
+        },
+        {
+          "id": "n72",
+          "role": "button",
+          "label": "Descubre más",
+          "tag": "a",
+          "x": 16,
+          "y": 1273.9,
+          "w": 170,
+          "h": 40,
+          "source": "dom"
+        },
+        {
+          "id": "n73",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 16,
+          "y": 1397.9,
+          "w": 358,
+          "h": 268.5,
+          "source": "dom"
+        },
+        {
+          "id": "n74",
+          "role": "image",
+          "label": "Image of the Beoplay H100 headphones packaging box",
+          "tag": "img",
+          "x": 16,
+          "y": 1397.9,
+          "w": 358,
+          "h": 268.5,
+          "source": "dom"
+        },
+        {
+          "id": "n75",
+          "role": "button",
+          "label": "SONIDO",
+          "tag": "button",
+          "x": 0,
+          "y": 1964.4,
+          "w": 390,
+          "h": 60,
+          "source": "dom"
+        },
+        {
+          "id": "n76",
+          "role": "button",
+          "label": "DISEÑO",
+          "tag": "button",
+          "x": 0,
+          "y": 2025.4,
+          "w": 390,
+          "h": 60,
+          "source": "dom"
+        }
+      ]
+    },
+    {
+      "id": "f9",
+      "name": "09 · BEOPLAY H100 (9/10)",
+      "file": "frames/09-beoplay-h100-9-10.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 4174,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 2087,
+      "role": "original",
+      "kind": "section",
+      "pair": "09-beoplay-h100-9-10",
+      "offset": {
+        "x": 0,
+        "y": 16697
+      },
+      "nodes": [
+        {
+          "id": "n2",
+          "role": "block",
+          "label": "BEOPLAY H100",
+          "tag": "main",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 2087,
+          "source": "dom"
+        },
+        {
+          "id": "n77",
+          "role": "button",
+          "label": "BATERÍA",
+          "tag": "button",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 59.4,
+          "source": "dom"
+        },
+        {
+          "id": "n78",
+          "role": "button",
+          "label": "CONECTIVIDAD",
+          "tag": "button",
+          "x": 0,
+          "y": 60.4,
+          "w": 390,
+          "h": 60,
+          "source": "dom"
+        },
+        {
+          "id": "n79",
+          "role": "button",
+          "label": "Soporte de producto",
+          "tag": "a",
+          "x": 16,
+          "y": 431.4,
+          "w": 219.7,
+          "h": 44,
+          "source": "dom"
+        },
+        {
+          "id": "n80",
+          "role": "price",
+          "label": "599 €",
+          "tag": "span",
+          "x": 17,
+          "y": 895.8,
+          "w": 33.7,
+          "h": 15,
+          "source": "dom"
+        },
+        {
+          "id": "n81",
+          "role": "price",
+          "label": "599 €",
+          "tag": "span",
+          "x": 17,
+          "y": 895.8,
+          "w": 33.7,
+          "h": 15,
+          "source": "dom"
+        },
+        {
+          "id": "n82",
+          "role": "price",
+          "label": "999 €",
+          "tag": "span",
+          "x": 177,
+          "y": 895.8,
+          "w": 33.9,
+          "h": 15,
+          "source": "dom"
+        },
+        {
+          "id": "n83",
+          "role": "price",
+          "label": "999 €",
+          "tag": "span",
+          "x": 177,
+          "y": 895.8,
+          "w": 33.9,
+          "h": 15,
+          "source": "dom"
+        },
+        {
+          "id": "n84",
+          "role": "price",
+          "label": "Desde 1700 €",
+          "tag": "span",
+          "x": 337,
+          "y": 895.8,
+          "w": 53,
+          "h": 15,
+          "source": "dom"
+        },
+        {
+          "id": "n85",
+          "role": "price",
+          "label": "1700 €",
+          "tag": "span",
+          "x": 374.3,
+          "y": 895.8,
+          "w": 15.8,
+          "h": 15,
+          "source": "dom"
+        },
+        {
+          "id": "n86",
+          "role": "button",
+          "label": "Mostrar comparación completa",
+          "tag": "a",
+          "x": 17,
+          "y": 1950.8,
+          "w": 356,
+          "h": 44,
+          "source": "dom"
+        },
+        {
+          "id": "n87",
+          "role": "button",
+          "label": "Comparar otros auriculares",
+          "tag": "a",
+          "x": 17,
+          "y": 2010.8,
+          "w": 356,
+          "h": 44,
+          "source": "dom"
+        }
+      ]
+    },
+    {
+      "id": "f10",
+      "name": "10 · BEOPLAY H100 (10/10)",
+      "file": "frames/10-beoplay-h100-10-10.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 4174,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 2087,
+      "role": "original",
+      "kind": "section",
+      "pair": "10-beoplay-h100-10-10",
+      "offset": {
+        "x": 0,
+        "y": 18784
+      },
+      "nodes": [
+        {
+          "id": "n2",
+          "role": "block",
+          "label": "BEOPLAY H100",
+          "tag": "main",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 2087,
+          "source": "dom"
+        },
+        {
+          "id": "n88",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 19.3,
+          "y": 115.8,
+          "w": 351.5,
+          "h": 404,
+          "source": "dom"
+        },
+        {
+          "id": "n89",
+          "role": "image",
+          "label": "Beo Grace on a silver plate with blue Bang & Olufsen ribbon.",
+          "tag": "img",
+          "x": 19.3,
+          "y": 115.8,
+          "w": 351.5,
+          "h": 404,
+          "source": "dom"
+        },
+        {
+          "id": "n90",
+          "role": "gallery",
+          "label": "Galería de fotos",
+          "tag": "div",
+          "x": 19.3,
+          "y": 115.8,
+          "w": 351.5,
+          "h": 404,
+          "source": "dom"
+        },
+        {
+          "id": "n91",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 31,
+          "y": 154.8,
+          "w": 328,
+          "h": 326,
+          "source": "dom"
+        },
+        {
+          "id": "n92",
+          "role": "image",
+          "label": "Beo Grace in Natural Aluminium",
+          "tag": "img",
+          "x": 31,
+          "y": 154.8,
+          "w": 328,
+          "h": 326,
+          "source": "dom"
+        },
+        {
+          "id": "n93",
+          "role": "price",
+          "label": "1200 €",
+          "tag": "div",
+          "x": 35.3,
+          "y": 556.8,
+          "w": 42.7,
+          "h": 21,
+          "source": "dom"
+        },
+        {
+          "id": "n94",
+          "role": "price",
+          "label": "1200 €",
+          "tag": "div",
+          "x": 35.3,
+          "y": 556.8,
+          "w": 42.7,
+          "h": 21,
+          "source": "dom"
+        },
+        {
+          "id": "n95",
+          "role": "price",
+          "label": "1200 €",
+          "tag": "span",
+          "x": 35.3,
+          "y": 556.8,
+          "w": 42.7,
+          "h": 21,
+          "source": "dom"
+        },
+        {
+          "id": "n96",
+          "role": "price",
+          "label": "1200 €",
+          "tag": "span",
+          "x": 35.3,
+          "y": 559.8,
+          "w": 38.8,
+          "h": 15,
+          "source": "dom"
+        },
+        {
+          "id": "n97",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 19.3,
+          "y": 634.8,
+          "w": 351.5,
+          "h": 404,
+          "source": "dom"
+        },
+        {
+          "id": "n98",
+          "role": "image",
+          "label": "Beosound A5 en color Oak sobre una pila de libros encima de una mesa de aluminio con forma",
+          "tag": "img",
+          "x": 19.3,
+          "y": 634.8,
+          "w": 351.5,
+          "h": 404,
+          "source": "dom"
+        },
+        {
+          "id": "n99",
+          "role": "gallery",
+          "label": "Galería de fotos",
+          "tag": "div",
+          "x": 19.3,
+          "y": 634.8,
+          "w": 351.5,
+          "h": 404,
+          "source": "dom"
+        },
+        {
+          "id": "n100",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 31,
+          "y": 673.8,
+          "w": 328,
+          "h": 326,
+          "source": "dom"
+        },
+        {
+          "id": "n101",
+          "role": "image",
+          "label": "Beosound A5 in oak",
+          "tag": "img",
+          "x": 31,
+          "y": 673.8,
+          "w": 328,
+          "h": 326,
+          "source": "dom"
+        },
+        {
+          "id": "n102",
+          "role": "price",
+          "label": "1600 €",
+          "tag": "div",
+          "x": 35.3,
+          "y": 1075.8,
+          "w": 43,
+          "h": 21,
+          "source": "dom"
+        },
+        {
+          "id": "n103",
+          "role": "price",
+          "label": "1600 €",
+          "tag": "div",
+          "x": 35.3,
+          "y": 1075.8,
+          "w": 43,
+          "h": 21,
+          "source": "dom"
+        },
+        {
+          "id": "n104",
+          "role": "price",
+          "label": "1600 €",
+          "tag": "span",
+          "x": 35.3,
+          "y": 1075.8,
+          "w": 43,
+          "h": 21,
+          "source": "dom"
+        },
+        {
+          "id": "n105",
+          "role": "price",
+          "label": "1600 €",
+          "tag": "span",
+          "x": 35.3,
+          "y": 1078.8,
+          "w": 39.2,
+          "h": 15,
+          "source": "dom"
+        },
+        {
+          "id": "n106",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 19.3,
+          "y": 1153.8,
+          "w": 351.5,
+          "h": 404,
+          "source": "dom"
+        },
+        {
+          "id": "n107",
+          "role": "image",
+          "label": "Una pareja sentada en el sofá viendo algo en la televisión con su barra de sonido Beosound",
+          "tag": "img",
+          "x": 19.3,
+          "y": 1153.8,
+          "w": 351.5,
+          "h": 404,
+          "source": "dom"
+        },
+        {
+          "id": "n108",
+          "role": "gallery",
+          "label": "Galería de fotos",
+          "tag": "div",
+          "x": 19.3,
+          "y": 1153.8,
+          "w": 351.5,
+          "h": 404,
+          "source": "dom"
+        },
+        {
+          "id": "n109",
+          "role": "image",
+          "label": "",
+          "tag": "picture",
+          "x": 31,
+          "y": 1192.8,
+          "w": 328,
+          "h": 326,
+          "source": "dom"
+        },
+        {
+          "id": "n110",
+          "role": "image",
+          "label": "Beosound Premiere natural without cover",
+          "tag": "img",
+          "x": 31,
+          "y": 1192.8,
+          "w": 328,
+          "h": 326,
+          "source": "dom"
+        },
+        {
+          "id": "n111",
+          "role": "price",
+          "label": "3900 €",
+          "tag": "div",
+          "x": 35.3,
+          "y": 1594.8,
+          "w": 45.7,
+          "h": 21,
+          "source": "dom"
+        },
+        {
+          "id": "n112",
+          "role": "price",
+          "label": "3900 €",
+          "tag": "div",
+          "x": 35.3,
+          "y": 1594.8,
+          "w": 45.7,
+          "h": 21,
+          "source": "dom"
+        },
+        {
+          "id": "n113",
+          "role": "price",
+          "label": "3900 €",
+          "tag": "span",
+          "x": 35.3,
+          "y": 1594.8,
+          "w": 45.7,
+          "h": 21,
+          "source": "dom"
+        },
+        {
+          "id": "n114",
+          "role": "price",
+          "label": "3900 €",
+          "tag": "span",
+          "x": 35.3,
+          "y": 1597.8,
+          "w": 41.9,
+          "h": 15,
+          "source": "dom"
+        },
+        {
+          "id": "n115",
+          "role": "button",
+          "label": "Suscríbase",
+          "tag": "div",
+          "x": 18,
+          "y": 2013.1,
+          "w": 354,
+          "h": 44,
+          "source": "dom"
+        },
+        {
+          "id": "n116",
+          "role": "button",
+          "label": "Suscríbase",
+          "tag": "button",
+          "x": 121.9,
+          "y": 2013.1,
+          "w": 146.2,
+          "h": 44,
+          "source": "dom"
+        }
+      ]
+    },
+    {
+      "id": "f11",
+      "name": "11 · main-footer",
+      "file": "frames/11-main-footer.png",
+      "format": "image/png",
+      "width": 780,
+      "height": 1680,
+      "scale": 2,
+      "cssWidth": 390,
+      "cssHeight": 840,
+      "role": "original",
+      "kind": "section",
+      "pair": "11-main-footer",
+      "offset": {
+        "x": 0,
+        "y": 20871
+      },
+      "nodes": [
+        {
+          "id": "n117",
+          "role": "block",
+          "label": "main-footer",
+          "tag": "footer",
+          "x": 0,
+          "y": 0.1,
+          "w": 390,
+          "h": 839.9,
+          "source": "dom"
+        }
+      ]
+    }
+  ]
+}

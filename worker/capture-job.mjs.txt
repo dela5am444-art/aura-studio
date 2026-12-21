@@ -1,0 +1,34 @@
+// AURA · trabajo de captura remota (se ejecuta en la sesión efímera de la nube).
+// Uso: node capture-job.mjs <url> <ancho> <carpeta-salida>
+// Escribe <salida>/package.b64.txt (ZIP AURA_EPISODE en base64) y <salida>/result.json. Nunca imprime secretos.
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { captureURL, CaptureError } from "./lib/capture.mjs";
+import { zip } from "./lib/zip.mjs";
+
+const [url, widthArg, out = "out"] = process.argv.slice(2);
+const width = Math.min(1024, Math.max(320, Math.round(+widthArg || 390)));
+const MAX_ZIP = 10.5 * 2 ** 20; // el activo base64 no puede superar ~14 MB
+await mkdir(out, { recursive: true });
+const fail = async (code, message) => { await writeFile(join(out, "result.json"), JSON.stringify({ ok: false, code, message })); console.log(JSON.stringify({ ok: false, code, message })); process.exit(0); };
+
+try {
+  let result, packed, dpr = 2;
+  for (; dpr >= 1; dpr -= 0.5) {
+    result = await captureURL(url, { device: "mobile", width, dpr, capture: "full", hideOverlays: true, timeout: 45000, maxHeight: 60000 },
+      event => console.error(`[${String(Math.round(event.progress * 100)).padStart(3)}%] ${event.message}`));
+    packed = zip(result.files);
+    if (packed.length <= MAX_ZIP) break;
+    console.error(`Paquete de ${(packed.length / 2 ** 20).toFixed(1)} MB: se repite con dpr ${dpr - 0.5}.`);
+  }
+  if (packed.length > MAX_ZIP) await fail("too-big", "La página es demasiado pesada para importarla completa (supera 10 MB incluso con resolución reducida).");
+  await writeFile(join(out, "package.b64.txt"), Buffer.from(packed).toString("base64"));
+  const summary = { ok: true, id: result.manifest.id, title: result.manifest.title ?? result.summary?.title ?? null, bytes: packed.length, dpr, width,
+    pageHeight: result.summary?.pageHeight ?? null, fidelity: result.summary?.fidelity ?? null, missing: result.summary?.missing ?? null,
+    quality: result.summary?.quality ? { level: result.summary.quality.level, score: result.summary.quality.score, advice: result.summary.quality.advice, issues: result.summary.quality.issues.map(i => ({ code: i.code, severity: i.severity, message: i.message })), repair: result.summary.quality.repair } : null };
+  await writeFile(join(out, "result.json"), JSON.stringify(summary));
+  console.log(JSON.stringify(summary));
+} catch (error) {
+  if (error instanceof CaptureError) await fail(error.code, error.message);
+  await fail("error", String(error?.message ?? error).split("\n")[0].slice(0, 300));
+}

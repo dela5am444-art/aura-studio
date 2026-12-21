@@ -1,0 +1,14 @@
+.lab input:not([type="checkbox"]),.lab select,.lab textarea { width:100%; min-width:0; padding:7px 8px; }
+.lab textarea { min-height:54px; }
+.lab .lab-card { padding:7px 8px; border:1px solid var(--line); border-radius:6px; }
+.lab .lab-card summary { padding:5px 0; }
+.lab .lab-card>label { margin-top:6px; }
+.lab-actions { display:flex; flex-wrap:wrap; gap:4px; }
+.lab-actions button { min-height:34px; }
+.lab-list { max-height:160px; overflow:auto; }
+.lab-list label { display:flex; justify-content:flex-start; align-items:flex-start; gap:6px; font-size:.76rem; }
+.lab-list input { flex-shrink:0; }
+#lab-status { margin:4px 0; overflow-wrap:anywhere; color:#e3ceaa; }
+#lab-status[data-error] { color:#ffb9ae; }
+#lab-narrative p { margin:4px 0; font-size:.78rem; overflow-wrap:anywhere; }
+.lab-measure { position:fixed; width:390px; height:760px; left:-15000px; top:0; border:0; pointer-events:none; }

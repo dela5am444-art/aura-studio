@@ -1,0 +1,435 @@
+// Funciones que se ejecutan DENTRO de la página capturada (Playwright las serializa con toString).
+// Deben ser autocontenidas. Detección genérica por estructura, semántica y texto: no hay código por tienda.
+
+/** Detecta bloques comerciales, geometría, metadatos del producto y secciones. */
+export function analyzePage(options) {
+  const maxNodes = options.maxNodes ?? 260;
+  const doc = document;
+  const docW = innerWidth; // el ancho de la captura es el del viewport emulado (el desborde horizontal queda fuera)
+  const docH = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight ?? 0);
+  const vw = innerWidth, vh = innerHeight;
+  const marks = window.__auraMarks = new Map();
+  const priority = { purchase: 9, price: 8, button: 8, title: 8, gallery: 7, image: 6, reviews: 6, benefits: 5, subtitle: 5, text: 3, block: 1 };
+  const money = /(?:(?:USD|EUR|ARS|MXN|CLP|COP|GBP|CHF|R\$|US\$)\s?\d[\d.,]*|[€$£¥]\s?\d[\d.,]*|\d[\d.,]*\s?(?:€|\$|£|¥|EUR|USD|ARS|MXN|CLP|COP|GBP|R\$|kr\.?|SEK|DKK|NOK)(?![A-Za-z]))/;
+  const buy = /comprar|a[ñn]adir|agregar|carrito|cesta|add to (?:cart|bag|basket)|buy|checkout|bolsa|pedir|reservar|encargar/i;
+  const ignoreTag = /^(?:SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD|META|LINK|BR|HR|PATH|DEFS|CIRCLE|RECT|G|USE|SYMBOL)$/;
+
+  const text = el => (el.innerText ?? el.textContent ?? "").replace(/\s+/g, " ").trim();
+  const metrics = el => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 6 || r.height < 6) return null;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.05) return null;
+    const x = r.left + scrollX, y = r.top + scrollY;
+    if (x >= docW - 2 || x + r.width <= 2 || y >= docH) return null;
+    return { x, y, w: r.width, h: r.height, cs };
+  };
+  const inChrome = el => Boolean(el.closest("nav, footer, [role=navigation], [role=contentinfo], [role=banner]"));
+  const add = (el, role, label) => {
+    const m = metrics(el);
+    if (!m) return false;
+    const current = marks.get(el);
+    if (current && priority[current.role] >= priority[role]) return false;
+    marks.set(el, { role, label: (label ?? text(el)).slice(0, 90), m });
+    return true;
+  };
+
+  // Título y subtítulos
+  const h1 = [...doc.querySelectorAll("h1")].filter(el => metrics(el));
+  h1.slice(0, 3).forEach(el => add(el, "title"));
+  [...doc.querySelectorAll("h2")].filter(el => !inChrome(el) && metrics(el) && text(el).length > 3).slice(0, 8)
+    .forEach(el => add(el, "subtitle"));
+
+  // Precios: los elementos más pequeños cuyo texto contiene un importe.
+  const everything = [...doc.body.querySelectorAll("*")].filter(el => !ignoreTag.test(el.tagName) && !el.closest("svg"));
+  for (const el of everything) {
+    const t = el.textContent.trim();
+    if (!t || t.length > 40 || !money.test(t)) continue;
+    if ([...el.children].some(child => money.test(child.textContent))) continue;
+    if (inChrome(el)) continue;
+    add(el, "price", t);
+  }
+  for (const el of doc.querySelectorAll("[itemprop=price], [data-price], [class*=price i]")) {
+    const t = text(el);
+    if (t && t.length <= 40 && /\d/.test(t) && !inChrome(el)) add(el, "price", t);
+  }
+
+  // Botones
+  for (const el of doc.querySelectorAll("button, [role=button], input[type=submit], input[type=button], a, [class*=btn i], [class*=button i], [class*=cta i]")) {
+    const t = (el.value || text(el) || el.getAttribute("aria-label") || "").trim();
+    if (!t || t.length > 48 || inChrome(el)) continue;
+    const m = metrics(el);
+    if (!m) continue;
+    const tagged = /btn|button|cta/i.test(el.className?.toString?.() ?? "") || el.getAttribute("role") === "button";
+    const filled = m.cs.backgroundColor !== "rgba(0, 0, 0, 0)" || parseFloat(m.cs.borderTopWidth) > 0;
+    const padded = parseFloat(m.cs.paddingLeft) >= 8 && parseFloat(m.cs.paddingTop) >= 4;
+    const native = el.tagName === "BUTTON" || /^input$/i.test(el.tagName);
+    if (native || tagged || (filled && padded && m.h <= 120 && m.w <= vw)) add(el, "button", t);
+  }
+
+  // Imágenes y vídeo
+  const imageNodes = [];
+  for (const el of doc.querySelectorAll("img, video, picture, canvas, svg, [role=img]")) {
+    if (el.closest("svg") && el.tagName !== "SVG") continue;
+    const m = metrics(el);
+    if (!m || m.w < 110 || m.h < 90) continue;
+    if (el.tagName === "SVG" && m.w * m.h < 140 * 140) continue;
+    if (add(el, "image", el.getAttribute("alt") || el.getAttribute("aria-label") || "")) imageNodes.push(el);
+  }
+  for (const el of everything) {
+    const bg = getComputedStyle(el).backgroundImage;
+    if (!bg || bg === "none" || !/url\(/.test(bg)) continue;
+    const m = metrics(el);
+    if (m && m.w >= 160 && m.h >= 110 && m.w * m.h < docW * docH * 0.9 && !marks.has(el)) { add(el, "image", el.getAttribute("aria-label") || ""); imageNodes.push(el); }
+  }
+
+  // Galerías: contenedores declarados como carrusel o con varias imágenes.
+  const galleryHint = /gallery|galer|carousel|carrusel|slider|swiper|slick|thumb|splide|flickity/i;
+  const galleries = [];
+  const seen = new Set();
+  for (const image of imageNodes) {
+    for (let parent = image.parentElement, depth = 0; parent && parent !== doc.body && depth < 6; parent = parent.parentElement, depth++) {
+      if (seen.has(parent)) continue;
+      const hinted = galleryHint.test(`${parent.className?.toString?.() ?? ""} ${parent.id} ${parent.getAttribute("aria-roledescription") ?? ""}`);
+      // Se cuentan también las diapositivas fuera de pantalla: un carrusel recorta lo que no se ve.
+      const inside = [...parent.querySelectorAll("img, picture")].filter(item => item.getBoundingClientRect().width >= 110).length;
+      if ((hinted && inside >= 2) || inside >= 3) { seen.add(parent); galleries.push(parent); }
+    }
+  }
+  // Se prefiere el contenedor más pequeño que agrupa las imágenes (no el envoltorio de toda la zona).
+  galleries.sort((a, b) => a.getBoundingClientRect().height * a.getBoundingClientRect().width - b.getBoundingClientRect().height * b.getBoundingClientRect().width);
+  const acceptedGalleries = [];
+  for (const el of galleries) {
+    const m = metrics(el);
+    if (!m || m.w * m.h > docW * docH * 0.7 || inChrome(el)) continue;
+    if (acceptedGalleries.some(inner => el.contains(inner))) continue;
+    if (add(el, "gallery", "Galería de fotos")) acceptedGalleries.push(el);
+  }
+
+  // Reseñas y valoraciones
+  const reviewSelector = "[itemprop=review], [itemprop=aggregateRating], [class*=review i], [class*=rating i], [class*=stars i], [aria-label*=star i], [aria-label*=estrella i], [aria-label*=valoraci i]";
+  const reviewText = /\b\d(?:[.,]\d)?\s*\/\s*5\b|\(\s*\d+\s*(?:rese[ñn]as|opiniones|reviews|valoraciones|ratings)\s*\)|\d+\s+(?:rese[ñn]as|opiniones|reviews|valoraciones)/i;
+  let reviews = 0;
+  for (const el of doc.querySelectorAll(reviewSelector)) {
+    if (reviews >= 6 || inChrome(el)) break;
+    const m = metrics(el);
+    if (m && m.w < docW * 0.95 && m.h < 700 && add(el, "reviews", text(el).slice(0, 60) || "Valoraciones")) reviews++;
+  }
+  for (const el of everything) {
+    if (reviews >= 6) break;
+    const t = el.textContent.trim();
+    if (t.length < 4 || t.length > 70 || !reviewText.test(t) || [...el.children].some(c => reviewText.test(c.textContent))) continue;
+    if (add(el, "reviews", t)) reviews++;
+  }
+
+  // Beneficios: listas cortas de contenido (no navegación).
+  let benefits = 0;
+  for (const list of doc.querySelectorAll("ul, ol, [role=list]")) {
+    if (benefits >= 4 || inChrome(list)) break;
+    const items = [...list.children].filter(item => text(item).length > 2);
+    if (items.length < 3 || items.length > 10) continue;
+    if (items.some(item => text(item).length > 140)) continue;
+    const linky = items.filter(item => item.querySelector("a") && text(item) === text(item.querySelector("a"))).length;
+    if (linky / items.length > 0.7) continue;
+    if (add(list, "benefits", items.slice(0, 3).map(text).join(" · "))) benefits++;
+  }
+
+  // Zona de compra: el contenedor más pequeño con un precio y un botón de compra.
+  const prices = [...marks].filter(([, v]) => v.role === "price").map(([el]) => el);
+  const buyers = [...marks].filter(([el, v]) => v.role === "button" && buy.test(v.label)).map(([el]) => el);
+  let purchase = 0;
+  for (const button of buyers.slice(0, 4)) {
+    for (let parent = button.parentElement, depth = 0; parent && parent !== doc.body && depth < 8; parent = parent.parentElement, depth++) {
+      const m = metrics(parent);
+      if (!m) continue;
+      if (m.h > vh * 1.6 && m.h > 900) break;
+      if (prices.some(price => parent.contains(price))) {
+        if (!marks.has(parent) || marks.get(parent).role !== "purchase") { if (add(parent, "purchase", "Zona de compra")) purchase++; }
+        break;
+      }
+    }
+    if (purchase >= 3) break;
+  }
+
+  // Texto de lectura
+  let paragraphs = 0;
+  for (const el of doc.querySelectorAll("p")) {
+    if (paragraphs >= 15) break;
+    if (text(el).length >= 80 && !inChrome(el) && !marks.has(el) && add(el, "text")) paragraphs++;
+  }
+
+  // Secciones: se desciende por envoltorios de un solo hijo y se toman los bloques de primer nivel.
+  let root = doc.body;
+  for (let guard = 0; guard < 8; guard++) {
+    const kids = [...root.children].filter(el => !ignoreTag.test(el.tagName) && metrics(el) && getComputedStyle(el).position !== "fixed");
+    const big = kids.filter(el => el.getBoundingClientRect().height > 60);
+    if (big.length === 1 && big[0].getBoundingClientRect().height > root.getBoundingClientRect().height * 0.8) root = big[0];
+    else break;
+  }
+  const sections = [];
+  const wide = el => { const m = metrics(el); return m && getComputedStyle(el).position !== "fixed" && m.h >= 100 && m.w >= vw * 0.5 ? m : null; };
+  const split = (parent, depth) => {
+    for (const el of parent.children) {
+      if (ignoreTag.test(el.tagName)) continue;
+      const m = wide(el);
+      if (!m) continue;
+      const inner = [...el.children].filter(child => !ignoreTag.test(child.tagName) && wide(child));
+      if (depth < 4 && m.h > Math.max(1.6 * vh, 1400) && inner.length >= 2) { split(el, depth + 1); continue; }
+      const heading = el.querySelector("h1, h2, h3");
+      const label = (heading && text(heading)) || el.getAttribute("aria-label") || el.id || el.tagName.toLowerCase();
+      sections.push({ y: Math.round(m.y), h: Math.round(m.h), label: label.slice(0, 70) });
+      if (!marks.has(el) && sections.length <= 40) add(el, "block", label);
+    }
+  };
+  split(root, 0);
+  sections.sort((a, b) => a.y - b.y);
+
+  // Resultado: nodos con geometría en px CSS del documento.
+  const nodes = [];
+  let counter = 0;
+  const ordered = [...marks].sort((a, b) => a[1].m.y - b[1].m.y || a[1].m.x - b[1].m.x);
+  for (const [el, v] of ordered) {
+    if (nodes.length >= maxNodes) break;
+    const id = "n" + (++counter);
+    v.id = id;
+    nodes.push({ id, role: v.role, label: v.label, tag: el.tagName.toLowerCase(),
+      x: +Math.max(0, v.m.x).toFixed(1), y: +v.m.y.toFixed(1), w: +Math.min(v.m.w, docW - Math.max(0, v.m.x)).toFixed(1), h: +v.m.h.toFixed(1),
+      source: "dom" });
+  }
+
+  // Metadatos del producto
+  const meta = name => doc.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.content?.trim();
+  let product = null;
+  for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
+    try {
+      const data = JSON.parse(script.textContent);
+      const list = Array.isArray(data) ? data : (data["@graph"] ?? [data]);
+      product = list.find(item => [].concat(item["@type"] ?? []).includes("Product")) ?? product;
+    } catch { /* JSON-LD malformado: se ignora */ }
+  }
+  const offer = product && [].concat(product.offers ?? [])[0];
+  const body = getComputedStyle(doc.body), heading = doc.querySelector("h1, h2");
+  const fonts = new Set();
+  doc.fonts?.forEach?.(face => { if (face.status === "loaded") fonts.add(face.family.replace(/^["']|["']$/g, "")); });
+  return {
+    docW, docH, vw, vh, title: doc.title, lang: doc.documentElement.lang || undefined,
+    product: {
+      name: product?.name || h1[0] && text(h1[0]) || meta("og:title") || doc.title,
+      brand: typeof product?.brand === "string" ? product.brand : product?.brand?.name,
+      site: meta("og:site_name") || location.hostname.replace(/^www\./, ""),
+      price: offer?.price ?? offer?.lowPrice, currency: offer?.priceCurrency,
+      description: (product?.description || meta("og:description") || meta("description") || "").slice(0, 400)
+    },
+    theme: { background: body.backgroundColor, color: body.color, fontFamily: body.fontFamily.slice(0, 160),
+      headingFont: heading ? getComputedStyle(heading).fontFamily.slice(0, 160) : undefined, loadedFonts: [...fonts].slice(0, 12) },
+    sections, nodes
+  };
+}
+
+/** Oculta diálogos, banners de consentimiento y capas flotantes (opcional; no pulsa ni acepta nada). */
+export function hideOverlays() {
+  const keyword = /cookie|consent|gdpr|privacy|banner|modal|popup|overlay|newsletter|chat-widget|intercom/i;
+  let hidden = 0;
+  for (const el of document.body.querySelectorAll("*")) {
+    const cs = getComputedStyle(el);
+    if (cs.position !== "fixed") continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 40 || r.height < 24) continue;
+    const dialog = el.matches("[role=dialog], [role=alertdialog], [aria-modal=true]");
+    const tagged = keyword.test(`${el.className?.toString?.() ?? ""} ${el.id}`);
+    if (dialog || tagged) { el.style.setProperty("display", "none", "important"); el.setAttribute("data-aura-hidden-overlay", ""); hidden++; }
+  }
+  return hidden;
+}
+
+/** Desplaza la página para activar carga diferida y animaciones de aparición; devuelve la altura final. */
+export async function warmUp() {
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  // Imágenes diferidas (loading=lazy) fuera de pantalla, o dentro de carruseles, nunca se descargaban: se fuerzan a carga inmediata.
+  for (const img of document.images) { if (img.loading === "lazy") img.loading = "eager"; if (!img.getAttribute("src") && img.dataset.src) img.src = img.dataset.src; if (!img.getAttribute("srcset") && img.dataset.srcset) img.srcset = img.dataset.srcset; }
+  const t0 = performance.now(), BUDGET = 22000; // pasada acotada: nunca bloquea indefinidamente
+  const loaded = () => [...document.images].filter(img => img.currentSrc && img.complete && img.naturalWidth).length;
+  const step = Math.max(240, Math.round(innerHeight * 0.85));
+  const pass = async dwell => {
+    let y = 0, limit = 0;
+    while (y < Math.min(document.documentElement.scrollHeight, 40000) && limit++ < 160 && performance.now() - t0 < BUDGET) {
+      scrollTo(0, y);
+      await sleep(dwell);
+      y += step;
+    }
+    scrollTo(0, document.documentElement.scrollHeight);
+    await sleep(250);
+  };
+  await pass(110);
+  // Segunda pasada solo si la primera dejó la altura o las imágenes cambiando (contenido diferido).
+  const h1 = document.documentElement.scrollHeight, n1 = loaded();
+  await sleep(300);
+  if (document.documentElement.scrollHeight !== h1 || loaded() !== n1) await pass(200);
+  scrollTo(0, 0);
+  const pending = [...document.images].filter(img => img.currentSrc && (!img.complete || !img.naturalWidth));
+  // Espera adaptativa: termina en cuanto las imágenes pendientes dejan de avanzar (las ocultas que nunca cargan ya no cuestan 4 s).
+  let waiting = pending.length, still = 0;
+  for (let i = 0; waiting && i < 28 && still < 4; i++) {
+    await sleep(125);
+    const now = pending.filter(img => !img.complete || !img.naturalWidth).length;
+    still = now === waiting ? still + 1 : 0; waiting = now;
+  }
+  await Promise.race([Promise.all(pending.filter(img => img.complete && img.naturalWidth).map(img => img.decode().catch(() => {}))), sleep(1500)]);
+  try { await Promise.race([document.fonts.ready, sleep(2000)]); } catch { /* sin API de fuentes */ }
+  await sleep(150);
+  const unloaded = [...document.images].filter(img => !img.currentSrc || !img.naturalWidth);
+  window.__auraWarm = { ms: Math.round(performance.now() - t0), images: document.images.length, unloaded: unloaded.length,
+    hidden: unloaded.filter(img => !img.getClientRects().length || img.getBoundingClientRect().height === 0).length };
+  return document.documentElement.scrollHeight;
+}
+
+/** Fija las marquesinas de la franja superior justo antes de serializar (el sitio puede volver a montarlas durante la captura). */
+export function settleTickers() {
+  // Tickers/marquesinas de la franja superior: la captura estática quedaba cortada a mitad del mensaje (texto real desplazado por JS)
+  // y con la copia duplicada del bucle a la vista. Se fija el mensaje en su posición inicial, con puntos suspensivos, y se oculta la
+  // copia repetida. El texto auténtico permanece íntegro en el DOM; no se agrega ni se inventa contenido ni se altera la altura.
+  const settled = [], seen = new Set(), ticker = [], room = Math.max(120, innerWidth - 110);
+  for (const el of document.querySelectorAll("body *")) { // primero se recolectan todas las copias (los ajustes cambian las medidas)
+    if (el.children.length > 3 || (el.textContent || "").trim().length < 24) continue;
+    const r = el.getBoundingClientRect(); if (r.top > 220 || r.top < -40 || r.width < innerWidth * 1.05) continue;
+    if (getComputedStyle(el).whiteSpace === "nowrap") ticker.push(el);
+  }
+  for (const el of ticker) {
+    const text = (el.textContent || "").trim();
+    if (seen.has(text)) { el.style.setProperty("display", "none", "important"); el.parentElement?.style.setProperty("display", el.parentElement.children.length === 1 ? "none" : getComputedStyle(el.parentElement).display, "important"); continue; }
+    seen.add(text);
+    for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const pc = getComputedStyle(p), pr = p.getBoundingClientRect();
+      if (pr.top >= 220) break;
+      if (pc.transform !== "none") p.style.setProperty("transform", "none", "important");
+      if (pr.width > innerWidth * 1.02) for (const [k, v] of [["width", "auto"], ["min-width", "0"], ["max-width", "100%"], ["animation", "none"]]) p.style.setProperty(k, v, "important");
+    }
+    for (const [k, v] of [["display", "block"], ["overflow", "hidden"], ["text-overflow", "ellipsis"], ["white-space", "nowrap"], ["transform", "none"], ["animation", "none"], ["max-width", room + "px"], ["width", room + "px"]]) el.style.setProperty(k, v, "important");
+    if (el.parentElement && el.parentElement !== document.body) for (const [k, v] of [["overflow", "hidden"], ["max-width", room + "px"], ["width", room + "px"]]) el.parentElement.style.setProperty(k, v, "important"); // recorta copias residuales del bucle
+    for (let a = el, depth = 0; a.parentElement && a.parentElement !== document.body && depth < 6; a = a.parentElement, depth++) { // hermanos que repiten el mensaje (copia del bucle)
+      for (const sib of a.parentElement.children) if (sib !== a && (sib.textContent || "").includes(text.slice(0, 24))) sib.style.setProperty("display", "none", "important");
+    }
+    el.setAttribute("title", text.slice(0, 300));
+    settled.push(text.slice(0, 60));
+    // copias restantes del bucle (mismo mensaje fuera de este elemento): se ocultan; la primera queda fija
+    const key = text.slice(0, 24);
+    for (const other of document.querySelectorAll("body *")) {
+      if (other === el || el.contains(other) || other.contains(el) || other.children.length > 3) continue;
+      const or = other.getBoundingClientRect(), txt = (other.textContent || "").trim();
+      if (or.top < 220 && ((txt.includes(key)) || (txt && or.left > room + 40 && !other.closest("button,[role=button],svg")))) other.style.setProperty("display", "none", "important");
+    }
+  }
+  return settled.length;
+}
+
+/** Serializa el DOM ya renderizado en un HTML estático con recursos locales (assets: URL absoluta → ruta local). */
+export function serializePage({ assets }) {
+  const marks = window.__auraMarks ?? new Map();
+  const abs = (value, base = document.baseURI) => { try { return new URL(value, base).href; } catch { return null; } };
+  const local = (value, base) => {
+    if (!value) return null;
+    if (/^data:/i.test(value)) return value;
+    const href = abs(value, base);
+    return href && assets[href] ? assets[href] : null;
+  };
+  const rewriteCSS = text => text.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi, (all, a, b, c) => {
+    const value = (a ?? b ?? c ?? "").trim();
+    if (/^#/.test(value)) return all;
+    const mapped = local(value);
+    return `url("${mapped ?? "data:,"}")`;
+  });
+
+  const sheets = [];
+  const readSheet = (sheet, depth = 0) => {
+    if (sheet.disabled || depth > 4) return;
+    const media = sheet.media?.mediaText && sheet.media.mediaText !== "all" ? sheet.media.mediaText : "";
+    let rules;
+    try { rules = [...sheet.cssRules]; } catch { sheets.push({ base: sheet.href || document.baseURI, media, text: null }); return; }
+    const parts = [];
+    for (const rule of rules) {
+      if (rule.type === CSSRule.IMPORT_RULE && rule.styleSheet) readSheet(rule.styleSheet, depth + 1);
+      else parts.push(rule.cssText);
+    }
+    sheets.push({ base: sheet.href || document.baseURI, media, text: parts.join("\n") });
+  };
+  // El orden de la cascada se conserva: hojas del documento y, después, las adoptadas.
+  for (const sheet of document.styleSheets) readSheet(sheet);
+  for (const sheet of document.adoptedStyleSheets ?? []) readSheet(sheet);
+
+  const source = [...document.querySelectorAll("*")];
+  // Clon en un documento inerte: con cloneNode en el documento vivo los elementos personalizados (web components) se mejoran y
+  // agregan contenido propio, lo que desalineaba la correspondencia posicional origen→copia (imágenes, iconos y textos erróneos).
+  const clone = document.implementation.createHTMLDocument("").importNode(document.documentElement, true);
+  const target = [clone, ...clone.querySelectorAll("*")]; // document.querySelectorAll("*") incluye <html>
+  const ids = new Set();
+  const missing = [];
+  const shadowHosts = [];
+  const inert = document.implementation.createHTMLDocument("");
+
+  source.forEach((from, index) => {
+    const to = target[index];
+    if (!to) return;
+    const tag = from.localName;
+    if (tag === "img") {
+      const value = from.currentSrc || from.getAttribute("src") || from.getAttribute("data-src");
+      const mapped = local(value);
+      for (const name of ["srcset", "sizes", "loading", "decoding", "fetchpriority", "crossorigin", "integrity", "referrerpolicy"]) to.removeAttribute(name);
+      if (mapped) to.setAttribute("src", mapped); else { to.removeAttribute("src"); if (value) { const r = from.getBoundingClientRect(); if (from.naturalWidth > 0 && r.width > 1 && r.height > 1 && getComputedStyle(from).visibility !== "hidden") missing.push(value.slice(0, 400)); } }
+      if (from.naturalWidth && !to.getAttribute("width")) to.setAttribute("data-aura-natural", `${from.naturalWidth}x${from.naturalHeight}`);
+    } else if (tag === "video") {
+      const mapped = local(from.getAttribute("poster"));
+      to.removeAttribute("src"); to.removeAttribute("autoplay");
+      if (mapped) to.setAttribute("poster", mapped); else to.removeAttribute("poster");
+      to.querySelectorAll("source").forEach(item => item.remove());
+    } else if (tag === "canvas") {
+      try {
+        const image = document.createElement("img");
+        image.src = from.toDataURL("image/png");
+        image.width = from.clientWidth || from.width; image.height = from.clientHeight || from.height;
+        image.className = from.className; image.id = from.id;
+        to.replaceWith(image);
+      } catch { /* canvas contaminado: queda vacío */ }
+    } else if (tag === "input" || tag === "textarea" || tag === "select") {
+      if (tag === "input") to.setAttribute("value", from.value);
+      else if (tag === "textarea") to.textContent = from.value;
+    }
+    if (from.shadowRoot && from.shadowRoot.mode === "open") shadowHosts.push([from, to]);
+    const mark = marks.get(from);
+    if (mark) {
+      to.setAttribute("data-aura-role", mark.role);
+      if (mark.label) to.setAttribute("data-aura-label", mark.label.slice(0, 80));
+      to.setAttribute("data-aura-node", mark.id ?? "");
+    }
+    for (const name of to.getAttributeNames()) if (/^on/i.test(name)) to.removeAttribute(name); // manejadores en línea: nunca viajan en el paquete
+    if (to.hasAttribute("style")) to.setAttribute("style", rewriteCSS(to.getAttribute("style")));
+    if (to.id) { if (ids.has(to.id)) to.removeAttribute("id"); else ids.add(to.id); }
+    // Escudos de desplazamiento y estados de modal que no existen en una ficha estática.
+    if (tag === "html" || tag === "body") {
+      to.style.removeProperty("overflow"); to.style.removeProperty("position"); to.style.removeProperty("height");
+    }
+  });
+  // Shadow DOM abierto: se aplana DESPUÉS de procesar a los hijos (imágenes, enlaces, estilos ya reescritos); si se hacía antes, el contenido
+  // proyectado en los <slot> se copiaba sin procesar (miniaturas y carruseles con imágenes rotas). De adentro hacia afuera.
+  for (const [from, to] of shadowHosts.reverse()) {
+    const fragment = inert.createElement("div"); // documento inerte: no dispara cargas de red
+    fragment.innerHTML = from.shadowRoot.innerHTML;
+    const light = [...to.childNodes];
+    // El contenido propio del shadow root no pasó por el bucle principal: se reescriben imágenes y estilos en línea igual que al resto.
+    fragment.querySelectorAll("*").forEach(node => {
+      if (node.localName === "img") {
+        const value = node.getAttribute("src") || node.getAttribute("data-src");
+        const mapped = /^(recursos\/|data:)/.test(value || "") ? value : local(value);
+        for (const name of ["srcset", "sizes", "loading", "decoding", "fetchpriority", "crossorigin", "integrity", "referrerpolicy"]) node.removeAttribute(name);
+        if (mapped) node.setAttribute("src", mapped); else { node.removeAttribute("src"); if (value) missing.push(value.slice(0, 400)); }
+      }
+      for (const name of node.getAttributeNames()) if (/^on/i.test(name)) node.removeAttribute(name);
+      if (node.hasAttribute("style")) node.setAttribute("style", rewriteCSS(node.getAttribute("style")));
+    });
+    fragment.querySelectorAll("slot").forEach(slot => { slot.replaceWith(...light.map(node => node.cloneNode(true))); });
+    to.replaceChildren(...fragment.childNodes);
+  }
+  clone.querySelectorAll("script, noscript, iframe, link, style, base, template, object, embed, meta[http-equiv], source").forEach(node => node.remove());
+  clone.querySelectorAll("[data-aura-hidden-overlay]").forEach(node => node.remove());
+  if (!clone.querySelector("head")) clone.insertBefore(document.createElement("head"), clone.firstChild);
+  return { html: clone.outerHTML, sheets, missing: [...new Set(missing)].slice(0, 60), headLang: clone.getAttribute("lang") ?? "" };
+}

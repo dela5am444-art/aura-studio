@@ -1,0 +1,54 @@
+{
+  "name": "Shokz OpenFit 2",
+  "source": "https://es.shokz.com/products/openfit2",
+  "scenes": [
+    {
+      "id": "hero",
+      "name": "Hero y galería",
+      "sides": [
+        {
+          "file": "hero.png"
+        },
+        {
+          "file": "hero-propuesta.webp"
+        }
+      ]
+    },
+    {
+      "id": "compra",
+      "name": "Zona comercial y decisión de compra",
+      "sides": [
+        {
+          "file": "compra.png"
+        },
+        {
+          "file": "compra-propuesta.webp"
+        }
+      ]
+    },
+    {
+      "id": "beneficios",
+      "name": "Beneficios del producto",
+      "sides": [
+        {
+          "file": "beneficios.png"
+        },
+        {
+          "file": "beneficios-propuesta.webp"
+        }
+      ]
+    },
+    {
+      "id": "tecnologia",
+      "name": "Demostración tecnológica",
+      "sides": [
+        {
+          "file": "tecnologia.png"
+        },
+        {
+          "file": "tecnologia-propuesta.webp"
+        }
+      ]
+    }
+  ]
+}

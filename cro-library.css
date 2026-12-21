@@ -1,0 +1,75 @@
+/* AURA CRO LIBRARY · explorador visual oscuro dentro de Production Control */
+.cro-lib { display: grid; gap: 7px; margin: 0 0 10px; padding: 10px; border: 1px solid #3a3426; border-radius: 12px; background: linear-gradient(165deg, #1b1913, #121212 60%); font-size: .75rem; position: relative; }
+.cro-lib[data-drop] { outline: 2px dashed #e4c88e; outline-offset: 2px; }
+.cro-lib > header { display: flex; align-items: center; justify-content: space-between; letter-spacing: .12em; font-size: .72rem; color: #e4c88e; }
+.cro-lib [hidden] { display: none !important; }
+.cro-lib button, .cro-lib select, .cro-lib input:not([type=range]):not([type=color]):not([type=checkbox]) { min-height: 28px; font-size: .72rem; }
+.cro-tools { display: inline-flex; gap: 4px; }
+.cro-menu { display: grid; gap: 6px; padding: 8px; border: 1px solid #2d2d2d; border-radius: 9px; background: #0e0e0e; }
+.cro-menu label { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cro-ck { display: flex !important; justify-content: flex-start !important; gap: 6px; }
+.cro-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 64px; gap: 4px; align-items: center; }
+.cro-bar button[aria-pressed="true"], .cro-ivs [aria-pressed="true"] { background: #e4c88e; color: #181308; }
+.cro-assign { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.cro-assign button { padding: 2px 7px; min-height: 24px; border-radius: 999px; }
+.cro-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--cro-th, 96px) * 1.15), 1fr)); gap: 7px; }
+.cro-cat { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; padding: 0; border: 1px solid #2f2f2f; border-radius: 12px; background: #1a1a1a; cursor: pointer; text-align: left; }
+.cro-cat:hover, .cro-cat:focus-visible { border-color: #e4c88e; }
+.cro-cat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cro-cat::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, #000d); }
+.cro-nocov { position: absolute; inset: 0; display: grid; place-items: center; color: #6c6c6c; font-size: .66rem; background: repeating-linear-gradient(135deg, #1b1b1b 0 8px, #171717 8px 16px); }
+.cro-catname { position: absolute; z-index: 1; left: 8px; right: 30px; bottom: 7px; font-weight: 650; line-height: 1.15; color: #fff; text-shadow: 0 1px 3px #000; }
+.cro-cat b { position: absolute; z-index: 1; right: 7px; top: 7px; padding: 1px 6px; border-radius: 999px; background: #000a; font-size: .64rem; color: #e4c88e; }
+.cro-add { display: grid; place-items: center; aspect-ratio: auto; min-height: 48px; border-style: dashed; color: #cfcfcf; }
+.cro-add::after { display: none; }
+.cro-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cro-head strong, .cro-head input { flex: 1; min-width: 80px; }
+.cro-ch { display: inline-flex; gap: 2px; }
+.cro-ch button { padding: 2px 6px; }
+.cro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cro-th, 96px), 1fr)); gap: 6px; max-height: 46vh; overflow: auto; scrollbar-width: thin; padding: 2px; }
+.cro-th { position: relative; overflow: hidden; aspect-ratio: 1; border: 1px solid #2f2f2f; border-radius: 10px; background: #0d0d0d; cursor: grab; touch-action: none; user-select: none; }
+.cro-th img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.cro-th[data-sel], .cro-th[data-armed] { border-color: #e4c88e; box-shadow: 0 0 0 2px #e4c88e55; }
+.cro-th[data-drag] { opacity: .45; }
+.cro-nm { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 5px 3px; background: linear-gradient(transparent, #000c); color: #fff; font-size: .62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.cro-fav, .cro-more { position: absolute; top: 3px; min-height: 22px !important; width: 22px; padding: 0; border-radius: 6px; background: #000a; opacity: 0; }
+.cro-fav { left: 3px; } .cro-more { right: 3px; }
+.cro-th:hover :is(.cro-fav, .cro-more), .cro-th:focus-within :is(.cro-fav, .cro-more), .cro-fav[aria-pressed="true"] { opacity: 1; }
+.cro-fav[aria-pressed="true"] { color: #ffd34e; }
+.cro-empty, .cro-lib em { color: #8f8f8f; font-size: .7rem; margin: 4px 0; }
+.cro-pop { display: grid; gap: 6px; padding: 8px; border: 1px solid #3a3426; border-radius: 9px; background: #0e0e0e; }
+.cro-pop label { display: grid; gap: 2px; }
+.cro-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: end; }
+.cro-covpick { display: flex; flex-wrap: wrap; gap: 4px; }
+.cro-covpick button { width: 46px; height: 46px; min-height: 0; padding: 0; overflow: hidden; border-radius: 8px; }
+.cro-covpick img { width: 100%; height: 100%; object-fit: cover; }
+#cro-msg { min-height: 1em; color: #bfe3b4; } #cro-msg[data-bad="1"] { color: #ff9b8f; }
+.cro-backup { color: #8f8f8f; } .cro-backup[data-warn="1"] { color: #f2c46d; }
+.cro-ivs { display: grid; gap: 5px; padding-top: 7px; border-top: 1px solid #2d2d2d; }
+.cro-ivh { display: flex; align-items: center; justify-content: space-between; }
+.cro-ivh span { display: inline-flex; gap: 3px; }
+.cro-iv { display: grid; grid-template-columns: minmax(0, 1fr) 30px 30px; gap: 3px; }
+.cro-iv[data-sel] .cro-ivsel { border-color: #e4c88e; }
+.cro-ivsel { display: flex; align-items: center; gap: 6px; text-align: left; padding: 2px 6px; }
+.cro-ivsel img { width: 30px; height: 30px; object-fit: cover; border-radius: 5px; }
+.cro-ivsel span { display: grid; line-height: 1.15; overflow: hidden; } .cro-ivsel small { color: #9a9a9a; }
+.cro-restore { border-color: #6b3b36; color: #ffb3a8; }
+.cro-adj { display: grid; gap: 6px; padding: 8px; border: 1px solid #3a3426; border-radius: 9px; background: #0e0e0e; }
+.cro-sl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 6px; } .cro-sl input { grid-column: 1 / -1; }
+/* capa privada del escenario: nunca entra en la salida limpia */
+.cro-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.cro-catch { position: fixed; display: none; } .cro-layer[data-on] .cro-catch { display: block; cursor: crosshair; }
+.cro-zone { position: fixed; display: none; border: 2px solid #4d9bff; background: #4d9bff2e; border-radius: 6px; pointer-events: none; }
+.cro-zone[data-k="insert"] { background: #4d9bff; border: 0; border-radius: 3px; box-shadow: 0 0 0 3px #4d9bff44, 0 0 14px #4d9bffaa; }
+.cro-zone[data-prot="1"] { border-color: #ff5a4f; background: #ff5a4f33; box-shadow: none; }
+.cro-zone::after { content: attr(data-label); position: absolute; left: 6px; top: 6px; max-width: 90%; padding: 3px 8px; border-radius: 999px; background: #0b1220e6; color: #fff; font: 600 11px system-ui; white-space: nowrap; transform: translateY(-120%); }
+.cro-zone[data-k="insert"]::after { top: -4px; transform: translateY(-100%); }
+.cro-ghost { position: fixed; display: none; width: 150px; border-radius: 8px; opacity: .85; box-shadow: 0 10px 30px #000a; pointer-events: none; }
+.cro-selbox { position: fixed; display: none; border: 2px solid #e4c88e; border-radius: 4px; box-shadow: 0 0 0 1px #000a; pointer-events: none; }
+.cro-chips { position: fixed; display: none; gap: 4px; padding: 4px; border-radius: 999px; background: #0b0c10ee; border: 1px solid #333; transform: translateX(-50%); pointer-events: auto; }
+.cro-chips button { border-radius: 999px; min-height: 28px; padding: 2px 10px; font-size: .72rem; } .cro-chips button[aria-pressed="true"] { background: #4d9bff; color: #fff; }
+.cro-hint { position: fixed; display: none; transform: translateX(-50%); padding: 4px 10px; border-radius: 999px; background: #0b0c10ee; color: #e8e8e8; font: 600 11px system-ui; pointer-events: none; }
+.cro-prev { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: #000c; }
+.cro-prev > div { display: grid; gap: 8px; max-width: min(92vw, 1100px); padding: 12px; border-radius: 14px; background: #121212; border: 1px solid #3a3426; color: #eee; }
+.cro-prev img { max-width: 100%; max-height: 70vh; margin: auto; border-radius: 8px; }
+.studio[data-clean] .cro-private, .studio.capture-only .cro-private { display: none !important; }

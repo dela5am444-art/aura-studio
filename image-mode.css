@@ -1,0 +1,10 @@
+#image-mode details { border: 1px solid var(--line); border-radius: 6px; padding: 0 8px 8px; }
+#image-mode label { margin-top: 6px; }
+#image-mode :is(select,input:not([type=checkbox])) { width: 100%; min-width: 0; padding: 6px; }
+#image-mode .image-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+#image-mode .image-actions > button { flex: 1 0 auto; min-height: 34px; }
+#image-mode button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1f1a11; }
+#image-mode #image-regions { max-height: 230px; overflow: auto; }
+#image-mode #image-regions label { display: flex; justify-content: flex-start; align-items: start; gap: 8px; padding: 5px; }
+#image-mode #image-status:empty { display: none; }
+[data-image-mode] :is(#episode-lab,#lab-narrative,#av-controls,#interventions,#objection,.objection-card) { display: none; }

@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "id": "nova-studio-one",
+  "store": "NOVA Audio · Tienda ficticia",
+  "product": "Studio One ANC",
+  "hook": "¿Qué encuentra primero alguien que compra auriculares de casi $380.000 desde el celular?",
+  "script": "Empezá por el título. Mostrá cada objetivo por separado: precio, cuotas, variantes y compra. Encuadrá la imagen antes del cambio y usá las reseñas para cerrar.",
+  "notes": "Demostración ficticia. Ctrl + clic permite recorrer las miniaturas y los acordeones. Alt + clic selecciona el grupo.",
+  "objections": [
+    {
+      "id": "value",
+      "text": "¿Qué tienen de especial para que valgan ese precio?",
+      "kind": "hypothesis",
+      "target": "#product-title"
+    },
+    {
+      "id": "pay",
+      "text": "¿Cuánto pagaría por mes?",
+      "kind": "hypothesis",
+      "target": "#installments"
+    },
+    {
+      "id": "shape",
+      "text": "¿Cómo son las almohadillas y el arco?",
+      "kind": "hypothesis",
+      "target": "#photo"
+    },
+    {
+      "id": "variant",
+      "text": "¿El color cambia también las funciones?",
+      "kind": "hypothesis",
+      "target": "#variants"
+    },
+    {
+      "id": "checkout",
+      "text": "¿Estoy agregando el modelo correcto?",
+      "kind": "hypothesis",
+      "target": "#buy"
+    },
+    {
+      "id": "delivery",
+      "text": "¿Cuándo llega y qué pasa si no me convence?",
+      "kind": "hypothesis",
+      "target": "#availability"
+    },
+    {
+      "id": "proof",
+      "text": "¿Sirven para llamadas largas y sitios ruidosos?",
+      "kind": "hypothesis",
+      "target": "#reviews"
+    },
+    {
+      "id": "choice",
+      "text": "¿Realmente necesito el modelo One?",
+      "kind": "hypothesis",
+      "target": "#compare-title"
+    }
+  ],
+  "evidence": [],
+  "interventions": [
+    {
+      "id": "message",
+      "title": "Dar prioridad al beneficio",
+      "why": "El original acumula palabras clave. Un nombre corto y una bajada concreta ayudan a entender el uso sin perder las especificaciones.",
+      "objectionId": "value",
+      "operations": [
+        {
+          "type": "text",
+          "selector": "#product-title",
+          "value": "NOVA Studio One ANC"
+        },
+        {
+          "type": "text",
+          "selector": "#intro",
+          "value": "Enfocate donde estés. Cancelación activa de ruido, 32 horas con ANC y conexión a dos dispositivos."
+        }
+      ]
+    },
+    {
+      "id": "terms",
+      "title": "Mostrar cuotas con monto concreto",
+      "why": "El comprador puede evaluar el precio total y el esfuerzo mensual en el mismo encuadre.",
+      "objectionId": "pay",
+      "operations": [
+        {
+          "type": "replace",
+          "selector": "#installments",
+          "value": "<p id=\"installments\" class=\"installment\" data-aura-role=\"installments\"><b>6 cuotas de $63.316,67</b> sin interés con tarjetas seleccionadas. Total de ejemplo $379.900.</p>"
+        },
+        {
+          "type": "style",
+          "selector": "#installments",
+          "value": "#244499",
+          "property": "color"
+        },
+        {
+          "type": "style",
+          "selector": "#installments",
+          "property": "font-weight",
+          "value": "600"
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "title": "Mostrar una vista de frente en la primera foto",
+      "why": "La vista directa permite distinguir las dos copas y el arco desde la primera mirada.",
+      "objectionId": "shape",
+      "operations": [
+        {
+          "type": "image",
+          "selector": "#photo",
+          "value": "frente.webp",
+          "alt": "Vista frontal de los auriculares negros: arco completo y dos almohadillas"
+        }
+      ]
+    },
+    {
+      "id": "finishes",
+      "title": "Aclarar qué cambia entre acabados",
+      "why": "La variante se elige por acabado. El comprador puede comparar tonos sin inferir diferencias de funciones.",
+      "objectionId": "variant",
+      "operations": [
+        {
+          "type": "insert",
+          "selector": ".swatches",
+          "value": "<p class='variant-note' style='font-size:12px;color:#47566c;margin:-5px 0 10px'>Mismas funciones en ambos acabados. Grafito negro mate o Pizarra gris.</p>",
+          "position": "after"
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "title": "Quitar desvíos y aclarar el llamado a comprar",
+      "why": "Agrupar precio, variantes y botón en una tarjeta delimita la decisión de compra. Eliminar la promoción de accesorios reduce los desvíos en ese momento.",
+      "objectionId": "checkout",
+      "operations": [
+        {
+          "type": "remove",
+          "selector": "#promo"
+        },
+        {
+          "type": "text",
+          "selector": "#buy",
+          "value": "Agregar Studio One al carrito"
+        },
+        {
+          "type": "style",
+          "selector": "#buy",
+          "value": "#2347ab",
+          "property": "background"
+        },
+        {
+          "type": "style",
+          "selector": "#buy",
+          "property": "box-shadow",
+          "value": "0 3px 0 #182e69"
+        },
+        {
+          "type": "style",
+          "selector": "#buybox",
+          "property": "border",
+          "value": "1px solid #dbe3f5"
+        },
+        {
+          "type": "style",
+          "selector": "#buybox",
+          "property": "border-radius",
+          "value": "12px"
+        },
+        {
+          "type": "style",
+          "selector": "#buybox",
+          "property": "padding",
+          "value": "12px"
+        },
+        {
+          "type": "style",
+          "selector": "#buybox",
+          "property": "background-color",
+          "value": "#ffffff"
+        }
+      ]
+    },
+    {
+      "id": "assurance",
+      "title": "Acercar entrega y devolución al botón",
+      "why": "La fecha estimada y la posibilidad de devolución aparecen donde surgen las dudas. Se mantienen las condiciones completas.",
+      "objectionId": "delivery",
+      "operations": [
+        {
+          "type": "text",
+          "selector": "#availability",
+          "value": "En stock · Preparación en 24 h hábiles"
+        },
+        {
+          "type": "insert",
+          "selector": "#buy",
+          "value": "<div class=\"buy-clarity\" id=\"swift-policy\" data-aura-role=\"section\" data-aura-label=\"Entrega y devolución\">Envío gratis en 3 a 5 días hábiles · 30 días de devolución · Garantía de 2 años.</div>",
+          "position": "after"
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "title": "Adelantar las reseñas de uso realista",
+      "why": "Las opiniones ficticias cubren concentración, comodidad y alternancia entre dispositivos. Subirlas permite contrastar esos casos antes de la comparación.",
+      "objectionId": "proof",
+      "operations": [
+        {
+          "type": "move",
+          "selector": "#reviews",
+          "position": "after",
+          "destination": "#story"
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "title": "Dar un criterio para elegir entre modelos",
+      "why": "Complementa la tabla con una recomendación de uso que refleja las diferencias de la propia demo.",
+      "objectionId": "choice",
+      "operations": [
+        {
+          "type": "insert",
+          "selector": "#compare-title",
+          "value": "<p id=\"compare-guide\" style=\"color:#3b4d6b;margin:2px 0 10px\">Elegí One ANC si alternás entre dos dispositivos o necesitás más autonomía. Air cubre un uso diario con un solo dispositivo.</p>",
+          "position": "after"
+        }
+      ]
+    }
+  ],
+  "thermal": [
+    {
+      "state": "original",
+      "zones": [
+        {"id": "hero", "target": "#photo", "x": 0.53, "y": 0.48, "intensity": 0.78, "width": 1.02, "height": 0.95},
+        {"id": "title", "target": "#product-title", "x": 0.38, "y": 0.35, "intensity": 0.8, "width": 1.22, "height": 1.28},
+        {"id": "checkout", "target": "#buy", "x": 0.5, "y": 0.55, "intensity": 0.58, "width": 1.1, "height": 1.8}
+      ]
+    },
+    {
+      "state": "message",
+      "zones": [
+        {"id": "hero", "target": "#photo", "x": 0.53, "y": 0.48, "intensity": 0.78, "width": 1.02, "height": 0.95},
+        {"id": "title", "target": "#product-title", "x": 0.37, "y": 0.44, "intensity": 0.68, "width": 1.18, "height": 1.45},
+        {"id": "lead", "target": "#intro", "x": 0.44, "y": 0.55, "intensity": 0.53, "width": 1.15, "height": 1.44}
+      ]
+    },
+    {
+      "state": "terms",
+      "zones": [
+        {"id": "hero", "target": "#photo", "x": 0.53, "y": 0.48, "intensity": 0.7, "width": 1.02, "height": 0.95},
+        {"id": "title", "target": "#product-title", "x": 0.5, "y": 0.5, "intensity": 0.59, "width": 1.35, "height": 1.6},
+        {"id": "terms", "target": "#installments", "x": 0.43, "y": 0.46, "intensity": 0.84, "width": 1.1, "height": 1.55}
+      ]
+    },
+    {
+      "state": "assurance",
+      "zones": [
+        {"id": "hero", "target": "#photo", "x": 0.53, "y": 0.48, "intensity": 0.7, "width": 1.02, "height": 0.95},
+        {"id": "terms", "target": "#installments", "x": 0.5, "y": 0.5, "intensity": 0.71, "width": 1.35, "height": 1.6},
+        {"id": "checkout", "target": "#buy", "x": 0.5, "y": 0.52, "intensity": 0.73, "width": 1.12, "height": 1.5},
+        {"id": "delivery", "target": "#availability", "x": 0.48, "y": 0.48, "intensity": 0.64, "width": 1.12, "height": 1.38}
+      ]
+    },
+    {
+      "state": "decision",
+      "zones": [
+        {"id": "hero", "target": "#photo", "x": 0.53, "y": 0.48, "intensity": 0.7, "width": 1.02, "height": 0.95},
+        {"id": "terms", "target": "#installments", "x": 0.5, "y": 0.5, "intensity": 0.69, "width": 1.35, "height": 1.6},
+        {"id": "delivery", "target": "#availability", "x": 0.5, "y": 0.5, "intensity": 0.68, "width": 1.35, "height": 1.6},
+        {"id": "proof", "target": "#reviews", "x": 0.49, "y": 0.23, "intensity": 0.79, "width": 0.92, "height": 0.38},
+        {"id": "comparison", "target": "#compare-guide", "x": 0.5, "y": 0.5, "intensity": 0.51, "width": 1.35, "height": 1.6}
+      ]
+    }
+  ]
+}

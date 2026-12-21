@@ -1,0 +1,22 @@
+/* AURA CLEAR: botón de borrado total (mantener presionado) + restaurar. Vive en el riel; el riel se oculta al grabar. */
+.clear-group { margin-top: auto; padding-top: 8px; border-top: 1px dashed #ff6a5f55; display: flex; flex-direction: column; gap: 4px; }
+.tool-rail #clear-all, .tool-rail #clear-restore {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  flex: 0 0 auto; min-height: clamp(40px, 6dvh, 54px); border: 1px solid #ff6a5f66; border-radius: 10px; color: #ff9a92; background: #2a1514;
+  font-size: .62rem; letter-spacing: .01em; line-height: 1; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.tool-rail #clear-all:hover:not(:disabled) { color: #fff; border-color: #ff6a5f; background: #3a1b19; box-shadow: none; }
+.tool-rail #clear-all.holding { border-color: #ff6a5f; }
+.tool-rail #clear-all .ui-icon, .tool-rail #clear-restore .ui-icon { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; position: relative; }
+.tool-rail #clear-all span, .tool-rail #clear-restore span { position: relative; }
+.clear-fill { position: absolute; inset: 0; background: #ff3b30aa; transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.tool-rail #clear-restore { color: #8fe3a4; border-color: #3fb96a88; background: #12281a; }
+.tool-rail #clear-restore:hover:not(:disabled) { color: #fff; border-color: #3fb96a; background: #1b3a26; box-shadow: none; }
+.tool-rail #clear-restore[hidden] { display: none; }
+#clear-toast {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40; display: flex; gap: 10px; align-items: center;
+  max-width: min(520px, 90%); padding: 9px 12px; border: 1px solid #5c5c5c; border-radius: 10px; background: #181818ee; color: #f0f0f0; font-size: .82rem;
+  box-shadow: 0 8px 24px #000a;
+}
+#clear-toast[hidden] { display: none; }
+#clear-toast button { padding: 4px 10px; border: 1px solid #3fb96a; border-radius: 7px; background: #1b3a26; color: #bff3cc; cursor: pointer; }
